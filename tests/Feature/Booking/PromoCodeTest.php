@@ -193,6 +193,7 @@ class PromoCodeTest extends TestCase
         Page::query()->create(['key' => 'home', 'template' => 'blocks', 'slug' => ['ro' => ''], 'title' => ['ro' => 'Acasă'], 'blocks' => ['ro' => []],
             'published_locales' => ['ro'], 'status' => 'published', 'published_at' => '2026-10-01 00:00:00']);
         $this->setting('venue.opening_date', '2026-11-13');
+        $this->setting('site.promo_popup', false);
 
         $this->get('/')->assertOk()->assertSee('data-opening-popup', false)->assertSee('WELCOME13')->assertSee('Chiar vineri, 13.');
         $this->get('/rezervare')->assertOk()->assertDontSee('data-opening-popup', false);

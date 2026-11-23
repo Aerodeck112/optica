@@ -30,7 +30,9 @@ class SiteComposer
     {
         $view->with(self::$shared ??= $this->data());
         // depinde de pagina curentă: nu intră în datele comune păstrate între afișări
-        $view->with('openingPopup', $this->openingPopup(app()->getLocale()));
+        // un singur popup odată: popup-ul promoțional pornit din setări are prioritate față de oferta de deschidere
+        $view->with('promoPopup', $promo = $this->promoPopup(app()->getLocale()));
+        $view->with('openingPopup', $promo ? null : $this->openingPopup(app()->getLocale()));
     }
 
     public static function flush(): void
@@ -143,6 +145,33 @@ class SiteComposer
             'until' => $promo->redeem_until?->locale($locale)->isoFormat('D MMMM'),
             'url' => lroute('booking.show', [], $locale).'?'.http_build_query($query),
             'key' => 'opening-'.$promo->code.'-'.($promo->redeem_until?->format('Ymd') ?? 'x'),
+        ];
+    }
+
+    /** Popup-ul promoțional configurabil din Setări → Site (ex. GTA VI pe PlayStation, 15 lei / oră). */
+    private function promoPopup(string $locale): ?array
+    {
+        if (! $this->settings->bool('site.promo_popup')
+            || request()->routeIs('*.booking.*', '*.waiver.*', '*.legal.*', '*.voucher.*', '*.account.*')) {
+            return null;
+        }
+        $until = (string) $this->settings->get('site.promo_popup_until', '');
+        if ($until !== '' && $until < LocalTime::now()->toDateString()) {
+            return null;
+        }
+        $text = fn (string $key) => trim((string) $this->settings->get('site.promo_popup_'.$key, ''));
+        $link = $text('link');
+
+        return [
+            'kicker' => $text('kicker'),
+            'title' => $text('title') ?: 'GTA VI',
+            'subtitle' => $text('subtitle'),
+            'price' => $text('price'),
+            'cta' => $text('cta') ?: __('site.book_cta'),
+            'url' => $link !== '' && LinkResolver::isSafe($link) ? $link : lroute('booking.show', [], $locale),
+            'note' => $text('note'),
+            // cheia se schimbă odată cu textul: o ofertă nouă apare din nou chiar dacă cea veche a fost închisă azi
+            'key' => 'promo-'.substr(md5($text('title').$text('price').$text('subtitle')), 0, 10),
         ];
     }
 
