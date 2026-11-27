@@ -10,6 +10,8 @@ Site public, administrare de conținut, CRM medical multi-locație, programări 
 | [PROGRESS.md](PROGRESS.md) | ce este implementat, testat și rămas de făcut |
 | [DECISIONS.md](DECISIONS.md) | decizii, presupuneri, neconcordanțe de confirmat |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | instalare și operare cPanel |
+| [docs/GHID-ADMINISTRATOR.md](docs/GHID-ADMINISTRATOR.md) | ghid pentru administratorul platformei |
+| [docs/GHID-RECEPTIE.md](docs/GHID-RECEPTIE.md) | ghid pentru personalul de la recepție |
 | [CHANGELOG.md](CHANGELOG.md) | modificările versiunilor |
 | [docs/analiza-site.md](docs/analiza-site.md) | inventarul site-ului actual |
 | [docs/analiza-evolvo.md](docs/analiza-evolvo.md) | analiza fotografiilor de referință Evolvo |

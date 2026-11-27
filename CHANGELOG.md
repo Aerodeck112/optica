@@ -2,6 +2,10 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Versiunile urmează SemVer.
 
+## [Nepublicat]
+### Adăugat
+- Ghid pentru administratorul platformei (`docs/GHID-ADMINISTRATOR.md`) și ghid pentru personalul de la recepție (`docs/GHID-RECEPTIE.md`).
+
 ## [0.6.0-rc1] – 2026-10-19
 ### Adăugat
 - Instalare de test (`test.optica-optofarm.ro`): neindexată, marcată pe fiecare pagină, mesaje doar către adresele de test, date demonstrative opționale fără conturi de acces.
