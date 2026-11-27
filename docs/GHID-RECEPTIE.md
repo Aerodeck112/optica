@@ -124,6 +124,7 @@ Căutați **întotdeauna înainte să creați** un pacient nou.
 
 ### Dosarul pacientului
 Filele dosarului (vedeți doar cele permise rolului dumneavoastră):
+
 | Fila | Ce conține |
 |---|---|
 | **Date personale** | datele administrative, familia, reprezentantul legal |
