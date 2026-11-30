@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Bookings\BookingResource;
 use App\Modules\Booking\Models\Booking;
 use App\Modules\Crm\Models\Lead;
 use App\Modules\Finance\Models\Payment;
@@ -31,7 +32,8 @@ class TodayStats extends StatsOverviewWidget
 
         $stats = [
             Stat::make('Rezervări azi', (string) $count)->description("{$participants} participanți · {$waiting} încă nesosiți")->icon('heroicon-o-calendar'),
-            Stat::make('Cereri de tratat', (string) $requests)->description('Cereri de rezervare și de evenimente noi')->icon('heroicon-o-inbox-stack')->color($requests ? 'warning' : 'success'),
+            Stat::make('Cereri de tratat', (string) $requests)->description('Cereri de rezervare și de evenimente noi — clic pentru listă')->icon('heroicon-o-inbox-stack')->color($requests ? 'warning' : 'success')
+                ->url(BookingResource::getUrl('index', ['tab' => 'requests'])),
             Stat::make('În așteptarea confirmării', (string) $pending)->description('Rezervări „în așteptare”')->icon('heroicon-o-clock')->color($pending ? 'warning' : 'success'),
         ];
         if ($user?->can('finance.view')) {

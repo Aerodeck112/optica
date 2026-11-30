@@ -2,7 +2,11 @@
 
 namespace Tests\Feature\Booking;
 
+use App\Filament\Resources\Bookings\BookingResource;
+use App\Filament\Widgets\OpenRequests;
+use App\Models\User;
 use App\Modules\Booking\Models\Booking;
+use App\Modules\Booking\Models\Resource;
 use App\Modules\Booking\Models\SlotHold;
 use App\Modules\Booking\Services\BookingData;
 use App\Modules\Booking\Services\BookingException;
@@ -11,7 +15,9 @@ use App\Modules\Catalog\Models\Package;
 use App\Modules\Crm\Models\Customer;
 use App\Support\LocalTime;
 use Carbon\CarbonImmutable;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\Support\BookingFixtures;
 use Tests\TestCase;
 
@@ -96,9 +102,56 @@ class BookingServiceTest extends TestCase
         $staff = app(BookingService::class)->create($this->data(['source' => 'reception', 'acceptedPolicyTypes' => []]))['booking'];
         $this->assertSame('confirmed', $staff->status);
 
-        // confirmarea cererii verifică disponibilitatea și refuză suprapunerea
-        $this->expectException(BookingException::class);
+        // confirmarea cererii verifică disponibilitatea, refuză suprapunerea și spune ce ocupă intervalul
+        try {
+            app(BookingService::class)->confirm($request);
+            $this->fail('Confirmarea trebuia refuzată.');
+        } catch (BookingException $e) {
+            $this->assertStringContainsString("rezervarea {$staff->code} (Maria Pop", $e->getMessage());
+            $this->assertStringContainsString('22.10.2026 15:00–16:20', $e->getMessage());
+        }
+
+        app(BookingService::class)->cancel($staff, 'Test', 'user');
+        $this->assertSame('confirmed', app(BookingService::class)->confirm($request->fresh())->status);
+    }
+
+    public function test_confirming_a_request_explains_a_calendar_block_or_a_package_without_an_arena(): void
+    {
+        $this->pkg->update(['booking_mode' => 'request']);
+        $request = app(BookingService::class)->create($this->data())['booking'];
+        $arena = Resource::query()->sole();
+        app(BookingService::class)->blockResource($arena, [[LocalTime::fromLocal('2026-10-22', '14:00'), LocalTime::fromLocal('2026-10-22', '18:00')]], 'event', 'Eveniment privat', null);
+
+        $this->assertConfirmFails($request, 'Intervalul este blocat în calendar (Eveniment privat, 22.10.2026 14:00–18:00');
+
+        $this->pkg->update(['resource_ids' => []]);
+        $this->assertConfirmFails($request->fresh(), 'nu are nicio resursă activă');
+    }
+
+    public function test_new_requests_are_listed_on_the_dashboard_with_a_link_to_open_them(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $reception = User::factory()->create(['is_active' => true]);
+        $reception->assignRole('reception');
+        $this->pkg->update(['booking_mode' => 'request']);
+        $request = app(BookingService::class)->create($this->data(['contactName' => 'Ioana Fictiv']))['booking'];
+
+        $this->actingAs($reception)->get('/admin')->assertOk();
+        Livewire::actingAs($reception)->test(OpenRequests::class)
+            ->assertSee('Ioana Fictiv')->assertSee(BookingResource::getUrl('view', ['record' => $request]), false);
+
         app(BookingService::class)->confirm($request);
+        $this->assertFalse(OpenRequests::canView(), 'fără cereri deschise, lista nu mai apare');
+    }
+
+    private function assertConfirmFails(Booking $request, string $message): void
+    {
+        try {
+            app(BookingService::class)->confirm($request);
+            $this->fail('Confirmarea trebuia refuzată.');
+        } catch (BookingException $e) {
+            $this->assertStringContainsString($message, $e->getMessage());
+        }
     }
 
     public function test_policies_must_be_accepted_for_public_bookings(): void

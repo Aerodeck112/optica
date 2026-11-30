@@ -6,6 +6,7 @@ use App\Modules\Booking\Models\BookingResource;
 use App\Modules\Booking\Models\Resource;
 use App\Modules\Booking\Models\ResourceBlock;
 use App\Modules\Booking\Models\SlotHold;
+use App\Support\LocalTime;
 use Carbon\CarbonInterface;
 
 /**
@@ -78,5 +79,42 @@ class ConflictChecker
         $used = (int) $taken->sum('participants');
 
         return $used + $participants > $resource->capacity ? 'capacity_exceeded' : null;
+    }
+
+    /**
+     * Explică pe înțeles ce ocupă intervalul (pentru mesajele din panou): blocarea, rezervarea sau ocuparea temporară din site.
+     */
+    public function explain(Resource $resource, CarbonInterface $start, CarbonInterface $end, int $participants, bool $exclusive, ?int $ignoreBookingId = null): ?string
+    {
+        $reason = $this->check($resource, $start, $end, $participants, $exclusive, $ignoreBookingId);
+        if ($reason === null) {
+            return null;
+        }
+        $family = $resource->conflictFamilyIds();
+        $span = fn (CarbonInterface $from, CarbonInterface $to) => LocalTime::format($from, 'd.m.Y H:i').'–'.LocalTime::format($to, 'H:i');
+
+        if ($reason === 'capacity_exceeded') {
+            return "„{$resource->name}” are capacitatea de {$resource->capacity} persoane, iar cererea este pentru {$participants}.";
+        }
+        if ($reason === 'capacity_unknown') {
+            return "„{$resource->name}” nu are capacitatea completată (Rezervări → Resurse).";
+        }
+        if ($reason === 'blocked') {
+            $block = ResourceBlock::query()->with('resource')->whereIn('resource_id', $family)->where('starts_at', '<', $end)->where('ends_at', '>', $start)->orderBy('starts_at')->first();
+
+            return 'Intervalul este blocat în calendar ('.($block->reason ?: $block->type).', '.$span($block->starts_at, $block->ends_at).', „'.$block->resource?->name.'”). Ștergeți blocarea din Calendar dacă nu mai e valabilă.';
+        }
+
+        $occupancy = BookingResource::query()->with(['booking', 'resource'])->whereIn('resource_id', $family)->where('is_active', true)
+            ->where('starts_at', '<', $end)->where('ends_at', '>', $start)
+            ->when($ignoreBookingId, fn ($q) => $q->where('booking_id', '!=', $ignoreBookingId))->orderBy('starts_at')->first();
+        if ($occupancy?->booking) {
+            $booking = $occupancy->booking;
+
+            return "Intervalul se suprapune cu rezervarea {$booking->code} ({$booking->contact_name}, {$booking->statusLabel()}, „{$occupancy->resource?->name}” ocupată "
+                .$span($occupancy->starts_at, $occupancy->ends_at).', inclusiv pauza de pregătire).';
+        }
+
+        return 'Cineva ține chiar acum ora ocupată în formularul de rezervare de pe site (câteva minute). Încercați din nou puțin mai târziu.';
     }
 }

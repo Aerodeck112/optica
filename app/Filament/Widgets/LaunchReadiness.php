@@ -16,7 +16,7 @@ use Filament\Widgets\Widget;
 /** Ce mai lipsește înainte de lansare: date de completat, integrări neconfigurate, documente nevalidate. */
 class LaunchReadiness extends Widget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     protected string $view = 'filament.widgets.launch-readiness';
 

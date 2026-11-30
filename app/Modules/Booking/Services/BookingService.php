@@ -333,6 +333,9 @@ class BookingService
         $extra = (int) ($booking->price_snapshot['extra_minutes'] ?? 0);
         [$occupiedStart, $occupiedEnd] = $this->occupiedWindow($package, $booking->starts_at, $extra);
         $candidates = $resourceId ? [Resource::query()->findOrFail($resourceId)] : $this->availability->eligibleResources($package, true);
+        if (! $candidates) {
+            throw new BookingException('no_resource', 'Pachetul „'.$package->getTranslation('name', 'ro').'” nu are nicio resursă activă (arena) aleasă. Completați „Resurse” la pachet (Catalog → Pachete), apoi confirmați din nou.');
+        }
 
         foreach ($candidates as $resource) {
             $ok = $this->locker->run($resource->conflictFamilyIds(), function () use ($booking, $resource, $occupiedStart, $occupiedEnd, $package) {
@@ -357,7 +360,9 @@ class BookingService
             }
         }
 
-        throw BookingException::slotUnavailable();
+        $first = $candidates[0];
+        $why = $this->conflicts->explain($first, $occupiedStart, $occupiedEnd, $booking->participants, $package->session_mode !== 'shared', $booking->id);
+        throw new BookingException('slot_unavailable', 'Intervalul nu se poate ocupa. '.($why ?? 'Alegeți altă oră.'));
     }
 
     /**
