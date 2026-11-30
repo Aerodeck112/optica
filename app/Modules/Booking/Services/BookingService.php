@@ -301,14 +301,18 @@ class BookingService
     // ——————————————————————————— Tranziții ———————————————————————————
 
     /** Confirmă o rezervare în așteptare sau transformă o cerere în rezervare (cu verificarea disponibilității). */
-    public function confirm(Booking $booking, ?int $userId = null, bool $notify = true, ?int $resourceId = null): Booking
+    /**
+     * Cu $force, cererea se confirmă chiar dacă intervalul pare ocupat (decizia echipei): suprapunerea rămâne marcată în calendar
+     * și motivul se păstrează în istoricul rezervării.
+     */
+    public function confirm(Booking $booking, ?int $userId = null, bool $notify = true, ?int $resourceId = null, bool $force = false): Booking
     {
         if (! $booking->canTransitionTo('confirmed')) {
             throw BookingException::invalidTransition($booking->status, 'confirmed');
         }
 
         if ($booking->status === 'request') {
-            $this->occupyForRequest($booking, $resourceId);
+            $this->occupyForRequest($booking, $resourceId, $force, $userId);
         }
 
         $from = $booking->status;
@@ -323,7 +327,7 @@ class BookingService
         return $booking;
     }
 
-    private function occupyForRequest(Booking $booking, ?int $resourceId): void
+    private function occupyForRequest(Booking $booking, ?int $resourceId, bool $force = false, ?int $userId = null): void
     {
         $package = $booking->package;
         if (! $booking->starts_at || ! $package || ! $package->slot_minutes) {
@@ -333,6 +337,10 @@ class BookingService
         $extra = (int) ($booking->price_snapshot['extra_minutes'] ?? 0);
         [$occupiedStart, $occupiedEnd] = $this->occupiedWindow($package, $booking->starts_at, $extra);
         $candidates = $resourceId ? [Resource::query()->findOrFail($resourceId)] : $this->availability->eligibleResources($package, true);
+        if (! $candidates && $force) {
+            // pachet fără resursă aleasă: la confirmarea forțată se folosește arena principală
+            $candidates = Resource::query()->where('is_active', true)->whereNull('parent_id')->orderByRaw("type = 'arena' desc")->orderBy('id')->limit(1)->get()->all();
+        }
         if (! $candidates) {
             throw new BookingException('no_resource', 'Pachetul „'.$package->getTranslation('name', 'ro').'” nu are nicio resursă activă (arena) aleasă. Completați „Resurse” la pachet (Catalog → Pachete), apoi confirmați din nou.');
         }
@@ -361,8 +369,23 @@ class BookingService
         }
 
         $first = $candidates[0];
-        $why = $this->conflicts->explain($first, $occupiedStart, $occupiedEnd, $booking->participants, $package->session_mode !== 'shared', $booking->id);
-        throw new BookingException('slot_unavailable', 'Intervalul nu se poate ocupa. '.($why ?? 'Alegeți altă oră.'));
+        $exclusive = $package->session_mode !== 'shared';
+        $why = $this->conflicts->explain($first, $occupiedStart, $occupiedEnd, $booking->participants, $exclusive, $booking->id);
+        if (! $force) {
+            throw new BookingException('slot_unavailable', 'Intervalul nu se poate ocupa. '.($why ?? 'Alegeți altă oră.').' Dacă știți că intervalul e de fapt liber, bifați „Confirmă oricum”.');
+        }
+
+        BookingResource::query()->create([
+            'booking_id' => $booking->id,
+            'resource_id' => $first->id,
+            'starts_at' => $occupiedStart,
+            'ends_at' => $occupiedEnd,
+            'participants' => $booking->participants,
+            'is_exclusive' => $exclusive,
+            'is_active' => true,
+        ]);
+        $this->recordEvent($booking, 'forced_confirmation', null, null, $userId ? 'user' : 'system', $userId, ['conflict' => $why]);
+        $this->audit->log('booking.forced_confirmation', $booking, ['conflict' => $why]);
     }
 
     /**

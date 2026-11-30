@@ -3,6 +3,7 @@
 namespace Tests\Feature\Booking;
 
 use App\Filament\Resources\Bookings\BookingResource;
+use App\Filament\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Widgets\OpenRequests;
 use App\Models\User;
 use App\Modules\Booking\Models\Booking;
@@ -126,6 +127,25 @@ class BookingServiceTest extends TestCase
 
         $this->pkg->update(['resource_ids' => []]);
         $this->assertConfirmFails($request->fresh(), 'nu are nicio resursă activă');
+    }
+
+    public function test_reception_can_confirm_a_request_anyway_from_the_panel_and_the_overlap_is_noted(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $reception = User::factory()->create(['is_active' => true]);
+        $reception->assignRole('reception');
+        $this->pkg->update(['booking_mode' => 'request', 'resource_ids' => []]);
+        $request = app(BookingService::class)->create($this->data())['booking'];
+        $arena = Resource::query()->sole();
+        app(BookingService::class)->blockResource($arena, [[LocalTime::fromLocal('2026-10-22', '14:00'), LocalTime::fromLocal('2026-10-22', '18:00')]], 'event', 'Eveniment privat', null);
+
+        Livewire::actingAs($reception)->test(ViewBooking::class, ['record' => $request->getRouteKey()])
+            ->callAction('confirm', ['notify' => false, 'force' => true])->assertHasNoActionErrors();
+
+        $request->refresh();
+        $this->assertSame('confirmed', $request->status);
+        $this->assertSame([$arena->id], $request->occupancies()->where('is_active', true)->pluck('resource_id')->all());
+        $this->assertStringContainsString('Eveniment privat', $request->events()->where('type', 'forced_confirmation')->sole()->data['conflict']);
     }
 
     public function test_new_requests_are_listed_on_the_dashboard_with_a_link_to_open_them(): void

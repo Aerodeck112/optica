@@ -206,7 +206,7 @@ class BookingResource extends Resource
 
     public static function eventLabel(?string $type, $event): string
     {
-        $labels = ['created' => 'Creată', 'status_changed' => 'Stare schimbată', 'rescheduled' => 'Reprogramată', 'details_updated' => 'Detalii modificate', 'payment' => 'Plată', 'cancelled' => 'Anulată', 'payment_recorded' => 'Încasare înregistrată', 'payment_after_close' => 'Plată sosită după închidere — de verificat', 'refund_requested' => 'Rambursare cerută', 'refund_succeeded' => 'Rambursare efectuată'];
+        $labels = ['created' => 'Creată', 'status_changed' => 'Stare schimbată', 'rescheduled' => 'Reprogramată', 'details_updated' => 'Detalii modificate', 'payment' => 'Plată', 'cancelled' => 'Anulată', 'payment_recorded' => 'Încasare înregistrată', 'payment_after_close' => 'Plată sosită după închidere — de verificat', 'refund_requested' => 'Rambursare cerută', 'refund_succeeded' => 'Rambursare efectuată', 'forced_confirmation' => 'Confirmată deși intervalul părea ocupat'];
         $label = $labels[$type] ?? $type;
         if ($event?->to_status) {
             $label .= ': '.(Booking::STATUSES[$event->from_status] ?? '—').' → '.(Booking::STATUSES[$event->to_status] ?? $event->to_status);

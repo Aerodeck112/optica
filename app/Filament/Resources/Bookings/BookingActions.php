@@ -57,7 +57,11 @@ final class BookingActions
             ->visible(fn (Booking $record) => self::can('bookings.manage') && $record->canTransitionTo('confirmed'))
             ->schema(fn (Booking $record) => [
                 Select::make('resource_id')->label('Resursă')->placeholder('Automat (prima liberă)')
-                    ->options(ArenaResource::query()->whereIn('id', (array) $record->package?->resource_ids)->pluck('name', 'id'))
+                    ->options(ArenaResource::query()->where('is_active', true)
+                        ->when((array) $record->package?->resource_ids, fn ($q, $ids) => $q->whereIn('id', $ids))->pluck('name', 'id'))
+                    ->visible($record->status === 'request'),
+                Toggle::make('force')->label('Confirmă oricum, chiar dacă intervalul pare ocupat')
+                    ->helperText('Folosiți doar dacă știți că ora e de fapt liberă. Suprapunerea rămâne marcată în calendar, iar motivul se notează în istoric.')
                     ->visible($record->status === 'request'),
                 Toggle::make('notify')->label('Trimite confirmarea clientului')->default(true),
             ])
@@ -65,7 +69,7 @@ final class BookingActions
                 ? 'Cererea devine rezervare confirmată. Disponibilitatea se verifică acum; dacă intervalul s-a ocupat, confirmarea este refuzată.'
                 : 'Rezervarea devine confirmată.')
             ->action(fn (Booking $record, array $data) => self::run(
-                fn () => app(BookingService::class)->confirm($record, auth()->id(), (bool) ($data['notify'] ?? true), isset($data['resource_id']) ? (int) $data['resource_id'] : null),
+                fn () => app(BookingService::class)->confirm($record, auth()->id(), (bool) ($data['notify'] ?? true), isset($data['resource_id']) ? (int) $data['resource_id'] : null, (bool) ($data['force'] ?? false)),
                 'Rezervarea a fost confirmată.'
             ));
     }
