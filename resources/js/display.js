@@ -9,6 +9,7 @@
 import { ServerClock } from './display/clock.js';
 import { Sync } from './display/sync.js';
 import { Engine } from './display/engine.js';
+import { setCameraAuth } from './display/scenes.js';
 import { Particles } from './display/fx.js';
 import { el, storage } from './display/util.js';
 
@@ -45,7 +46,7 @@ function saveSnapshot(state) {
 }
 
 const fallbackState = {
-  screen: { type: cfg.type, title: cfg.type === 'live_arena' ? 'Live Arena' : 'Hall of Legends' },
+  screen: { type: cfg.type, title: ({ live_arena: 'Live Arena', lounge: 'Sala de joc — live' })[cfg.type] || 'Hall of Legends' },
   settings: { show_clock: true, animation: 'full', poll_seconds: 8, offline_after_seconds: 120 },
   playlist: { mode: 'smart', min_main: 45, max_ads: 2, items: [] },
   assets: [], games: [], brand: null, live: null, legends: null, override: null,
@@ -209,7 +210,7 @@ function showActivation(message = '') {
   const error = el('p', { class: 'activate__error', role: 'alert', text: message });
   const form = el('form', { class: 'activate__form' }, [input, el('button', { class: 'activate__btn', type: 'submit', text: 'Activează' })]);
   const box = el('div', { class: 'activate' }, el('div', { class: 'activate__box' }, [
-    el('h1', { text: cfg.type === 'live_arena' ? 'Live Arena' : 'Hall of Legends' }),
+    el('h1', { text: ({ live_arena: 'Live Arena', lounge: 'Sala de joc — live' })[cfg.type] || 'Hall of Legends' }),
     el('p', { text: 'Introdu codul de activare generat din CRM: Ecrane afișare → Ecrane → Asociază dispozitiv.' }),
     form, error,
   ]));
@@ -241,6 +242,7 @@ function showActivation(message = '') {
 }
 
 function connect(token) {
+  setCameraAuth(token);
   sync = new Sync({
     url: cfg.stateUrl,
     token,

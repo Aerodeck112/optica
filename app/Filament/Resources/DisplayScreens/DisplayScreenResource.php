@@ -8,6 +8,7 @@ use App\Modules\Booking\Models\Resource as ArenaResource;
 use App\Modules\Display\Models\DisplayAsset;
 use App\Modules\Display\Models\DisplayPlaylist;
 use App\Modules\Display\Models\DisplayScreen;
+use App\Modules\Display\Services\CameraRelay;
 use App\Modules\Display\Services\PairingService;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -83,11 +84,17 @@ class DisplayScreenResource extends Resource
                 ]),
             ])->collapsible(),
             Section::make('Camere (ecranul Lounge)')->visible(fn (Get $get) => $get('type') === 'lounge')->schema([
+                Select::make('settings.cameras_source')->label('De unde vin imaginile')->options(DisplayScreen::CAMERA_SOURCES)->live()->native(false)
+                    ->helperText('„Prin site”: televizorul deschide ecranul direct în browser, fără calculator lângă el. Se păstrează doar ultima poză a fiecărei camere, fără arhivă, și doar cât timp un televizor e deschis.'),
+                Text::make(fn (?DisplayScreen $record) => self::cameraAgentStatus($record))
+                    ->visible(fn (Get $get) => $get('settings.cameras_source') !== 'local'),
                 Grid::make(2)->schema([
                     TextInput::make('settings.cameras_url')->label('Adresa go2rtc pe PC-ul televizorului')->placeholder('http://127.0.0.1:1984')
+                        ->visible(fn (Get $get) => $get('settings.cameras_source') === 'local')
                         ->helperText('go2rtc rulează pe același calculator cu televizorul și preia camerele Hikvision din rețeaua locală (vezi ghidul). Imaginile nu trec prin internet.'),
-                    Textarea::make('settings.cameras')->label('Camere (câte una pe rând: numele fluxului din go2rtc = eticheta)')->rows(5)
-                        ->placeholder("cam1 = Sala de joc 1\ncam2 = Sala de joc 2\ncam3 = Sala de joc 3\ncam4 = Sala de joc 4"),
+                    Textarea::make('settings.cameras')->label('Camere (câte una pe rând: nume = eticheta afișată)')->rows(5)
+                        ->placeholder("cam1 = Sala de joc 1\ncam2 = Sala de joc 2\ncam3 = Sala de joc 3\ncam4 = Sala de joc 4")
+                        ->helperText('Numele din stânga trebuie să fie aceleași ca în fișierul de setări al programului de la recepție (sau în go2rtc).'),
                 ]),
             ])->collapsible(),
             Section::make('Live și reclame')->schema([
@@ -157,6 +164,18 @@ class DisplayScreenResource extends Resource
                                 ->body('Pe PC-ul monitorului deschide '.url($s->publicPath()).' și introdu codul. Valabil 30 de minute, o singură dată.')
                                 ->send();
                         }),
+                    Action::make('camera_agent')->label('Program camere (recepție)')->icon('heroicon-o-video-camera')
+                        ->visible(fn (DisplayScreen $s) => $s->type === 'lounge' && self::userCan('display.manage'))
+                        ->requiresConfirmation()
+                        ->modalHeading('Fișierul de setări pentru programul camerelor')
+                        ->modalDescription('Se descarcă „camere.ini” cu o cheie nouă pentru acest ecran. Îl puneți în folderul programului de pe calculatorul de la recepție și completați acolo adresele camerelor. Cheia anterioară nu mai funcționează.')
+                        ->modalSubmitActionLabel('Descarcă camere.ini')
+                        ->action(function (DisplayScreen $s) {
+                            $token = app(CameraRelay::class)->issueAgentToken($s);
+                            app(AuditLogger::class)->log('display.camera_agent_key_issued', $s);
+
+                            return response()->streamDownload(fn () => print (self::cameraAgentIni($s, $token)), 'camere.ini', ['Content-Type' => 'text/plain; charset=utf-8']);
+                        }),
                     Action::make('reload')->label('Reîncarcă playerul')->icon('heroicon-o-arrow-path')
                         ->visible(fn (DisplayScreen $s) => $s->isPaired() && self::userCan('display.control'))
                         ->action(function (DisplayScreen $s) {
@@ -182,6 +201,52 @@ class DisplayScreenResource extends Resource
                     EditAction::make()->label('Setări'),
                 ])->label('Mai mult'),
             ]);
+    }
+
+    /** Starea programului de la recepție care trimite pozele camerelor (camere prin site). */
+    public static function cameraAgentStatus(?DisplayScreen $screen): string
+    {
+        $relay = app(CameraRelay::class);
+        if (! $screen || ! $relay->hasAgent($screen)) {
+            return 'Programul camerelor nu este configurat. Folosiți „Mai mult → Program camere (recepție)” din lista ecranelor, apoi ghidul din kit.';
+        }
+        $report = $relay->agentReport($screen);
+        if (! $report || ($report['at'] ?? 0) < now()->getTimestamp() - 60) {
+            return 'Programul de la recepție nu a mai trimis nimic în ultimul minut (calculator oprit sau program închis).';
+        }
+        if (! isset($report['ok'])) {
+            return 'Programul de la recepție este pornit și așteaptă: trimite pozele doar cât timp televizorul afișează ecranul.';
+        }
+        $errors = (array) ($report['errors'] ?? []);
+
+        return "Programul de la recepție funcționează: {$report['ok']}/{$report['total']} camere trimise."
+            .($errors ? ' Probleme: '.implode('; ', array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($errors), $errors)) : '');
+    }
+
+    /** Fișierul de setări al programului de la recepție, cu cheia ecranului și camerele lui. */
+    public static function cameraAgentIni(DisplayScreen $screen, string $token): string
+    {
+        $lines = [
+            '; Programul camerelor pentru ecranul Lounge - Another World Cluj',
+            '; Fisierul ramane DOAR pe calculatorul de la receptie. Parolele camerelor nu ajung pe site.',
+            '',
+            'server = "'.rtrim(url('/'), '/').'"',
+            'ecran = "'.$screen->slug.'"',
+            'cheie = "'.$token.'"',
+            '',
+            '; Datele NVR-ului / camerelor Hikvision (de la instalator). Lasati apostroafele din jurul parolei.',
+            "utilizator = 'admin'",
+            "parola = 'DE_COMPLETAT'",
+            '',
+            '[camere]',
+            '; nume = adresa pozei. Prin NVR: http://IP-NVR/ISAPI/Streaming/channels/102/picture (camera 1), 202 (camera 2), 302, 402.',
+            '; Camere separate: http://IP-CAMERA/ISAPI/Streaming/channels/102/picture',
+        ];
+        foreach ($screen->cameras() as $index => $cam) {
+            $lines[] = $cam['stream'].' = "http://192.168.1.64/ISAPI/Streaming/channels/'.($index + 1).'02/picture"';
+        }
+
+        return implode("\r\n", $lines)."\r\n";
     }
 
     /** Comenzi rapide temporare: expiră singure, iar playlistul revine la automat. */

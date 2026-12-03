@@ -474,37 +474,89 @@ export function messageScene(ctx, text, duration) {
 /* ———————————————————— LOUNGE: CAMERELE DIN SALA DE JOC ———————————————————— */
 
 /*
- * Imaginile vin de la go2rtc, care rulează pe PC-ul televizorului și preia fluxurile RTSP ale camerelor din rețeaua
- * locală. Grila de camere este un strat permanent al scenei: între reclame doar se ascunde, ca fluxurile să nu se
- * reconecteze la fiecare schimbare de scenă. Serverul site-ului nu vede imaginile.
+ * Două surse de imagine:
+ *  - „site”: programul de pe calculatorul de la recepție trimite câte o poză pe secundă de la fiecare cameră către site;
+ *    televizorul le citește cu credențiala ecranului (doar ultima poză se păstrează, fără arhivă);
+ *  - „local”: go2rtc pe PC-ul legat la televizor (video fluid; imaginile nu ies din locație).
+ * Grila este un strat permanent: între reclame doar se ascunde, ca imaginile să nu se reîncarce la fiecare scenă.
  */
 let cameraLayer = null;
 let cameraKey = '';
 let cameraUsers = 0;
+let cameraToken = null;
+let cameraTimer = null;
+
+/** Credențiala ecranului, pentru pozele camerelor trimise prin site. */
+export function setCameraAuth(token) {
+  cameraToken = token;
+}
+
+function siteCameraLoop(cams, cells) {
+  clearTimeout(cameraTimer);
+  const pull = async () => {
+    const started = Date.now();
+    await Promise.all(cells.map(async ({ stream, image, cell }) => {
+      try {
+        const res = await fetch(`${cams.url}/${encodeURIComponent(stream)}`, {
+          headers: cameraToken ? { Authorization: `Bearer ${cameraToken}` } : {}, cache: 'no-store', credentials: 'omit',
+        });
+        if (res.status !== 200) {
+          cell.classList.toggle('is-waiting', true);
+          return;
+        }
+        const url = URL.createObjectURL(await res.blob());
+        const previous = image.dataset.url;
+        image.onload = () => { if (previous) URL.revokeObjectURL(previous); };
+        image.src = url;
+        image.dataset.url = url;
+        cell.classList.toggle('is-waiting', false);
+      } catch {
+        cell.classList.toggle('is-waiting', true);
+      }
+    }));
+    cameraTimer = setTimeout(pull, Math.max(250, (cams.interval_ms || 1000) - (Date.now() - started)));
+  };
+  pull();
+}
 
 function cameraGrid(cams) {
   const stage = document.getElementById('stage');
   const key = JSON.stringify(cams || {});
   if (cameraLayer && cameraKey === key) return cameraLayer;
+  clearTimeout(cameraTimer);
   cameraLayer?.remove();
   cameraKey = key;
   const streams = cams?.streams || [];
   const cols = streams.length <= 1 ? 1 : streams.length <= 4 ? 2 : 3;
   cameraLayer = el('div', { class: 'cams', 'data-cols': String(cols), 'aria-hidden': 'true' });
   if (!cams?.url || !streams.length) {
-    cameraLayer.append(el('div', { class: 'cams__missing', text: 'Camerele nu sunt configurate pe acest ecran (go2rtc).' }));
+    cameraLayer.append(el('div', { class: 'cams__missing', text: 'Camerele nu sunt configurate pe acest ecran.' }));
   }
+  const cells = [];
   for (const cam of streams) {
-    const frame = el('iframe', {
-      class: 'cams__frame',
-      src: `${cams.url}/stream.html?src=${encodeURIComponent(cam.stream)}&mode=webrtc,mse,hls,mjpeg`,
-      allow: 'autoplay',
-      referrerpolicy: 'no-referrer',
-      title: cam.label,
-    });
-    cameraLayer.append(el('figure', { class: 'cams__cell' }, [frame, el('figcaption', { class: 'cams__label', text: cam.label })]));
+    let media;
+    if (cams.source === 'site') {
+      media = el('img', { class: 'cams__frame cams__frame--img', alt: '' });
+    } else {
+      media = el('iframe', {
+        class: 'cams__frame',
+        src: `${cams.url}/stream.html?src=${encodeURIComponent(cam.stream)}&mode=webrtc,mse,hls,mjpeg`,
+        allow: 'autoplay',
+        referrerpolicy: 'no-referrer',
+        title: cam.label,
+      });
+    }
+    const cell = el('figure', { class: 'cams__cell is-waiting' }, [
+      media,
+      el('span', { class: 'cams__wait', text: 'Se conectează camera…' }),
+      el('figcaption', { class: 'cams__label', text: cam.label }),
+    ]);
+    if (cams.source !== 'site') cell.classList.remove('is-waiting');
+    cells.push({ stream: cam.stream, image: media, cell });
+    cameraLayer.append(cell);
   }
   stage.insertBefore(cameraLayer, stage.querySelector('[data-scenes]'));
+  if (cams?.source === 'site' && cams.url && cells.length) siteCameraLoop(cams, cells);
   return cameraLayer;
 }
 

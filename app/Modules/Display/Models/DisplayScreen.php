@@ -54,6 +54,7 @@ class DisplayScreen extends Model
         'qr_url' => null,
         'offline_after_seconds' => 120,
         'poll_seconds' => 8,
+        'cameras_source' => 'site',
         'cameras_url' => 'http://127.0.0.1:1984',
         'cameras' => self::DEFAULT_CAMERAS,
     ];
@@ -62,7 +63,7 @@ class DisplayScreen extends Model
 
     protected $guarded = ['id'];
 
-    protected $hidden = ['device_token_hash'];
+    protected $hidden = ['device_token_hash', 'camera_agent_hash'];
 
     protected function casts(): array
     {
@@ -108,9 +109,15 @@ class DisplayScreen extends Model
         return $config;
     }
 
+    /** De unde vin imaginile camerelor pe ecranul Lounge. */
+    public const CAMERA_SOURCES = [
+        'site' => 'Prin site: programul de pe calculatorul de la recepție trimite pozele, televizorul le deschide direct în browser',
+        'local' => 'go2rtc pe calculatorul legat la televizor (video fluid, imaginile nu ies din locație)',
+    ];
+
     /**
-     * Camerele ecranului Lounge, din rândurile „nume_flux = Etichetă”. Fluxurile vin de la go2rtc, care rulează pe PC-ul
-     * televizorului și preia RTSP-ul camerelor din rețeaua locală; serverul nu vede și nu stochează imaginile.
+     * Camerele ecranului Lounge, din rândurile „nume_flux = Etichetă”. Numele fluxului este cel din go2rtc
+     * sau cel din fișierul de setări al programului de la recepție (camere prin site).
      *
      * @return array<int, array{stream: string, label: string}>
      */

@@ -174,6 +174,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(300)->by($request->ip()));
         RateLimiter::for('display', fn (Request $request) => Limit::perMinute(240)->by('display:'.$request->ip()));
         RateLimiter::for('display-activate', fn (Request $request) => [Limit::perMinute(10)->by('display-act:'.$request->ip()), Limit::perHour(40)->by('display-act-h:'.$request->ip())]);
+        RateLimiter::for('display-cameras', fn (Request $request) => Limit::perMinute(1200)->by('display-cams:'.$request->ip()));
+        RateLimiter::for('camera-agent', fn (Request $request) => Limit::perMinute(600)->by('camera-agent:'.$request->ip()));
         RateLimiter::for('fiscal-agent', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
     }
 }

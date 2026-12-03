@@ -11,3 +11,6 @@ CHANGELOG.md export-ignore
 .styleci.yml export-ignore
 tools/fiscal-agent/windows/* text eol=crlf
 tools/lounge-cameras/* text eol=crlf
+tools/lounge-cameras-site/*.bat text eol=crlf
+tools/lounge-cameras-site/*.vbs text eol=crlf
+tools/lounge-cameras-site/*.txt text eol=crlf

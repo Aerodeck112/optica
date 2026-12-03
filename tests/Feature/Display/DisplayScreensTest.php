@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Display;
 
+use App\Filament\Resources\DisplayScreens\DisplayScreenResource;
 use App\Filament\Resources\DisplayScreens\Pages\ListDisplayScreens;
 use App\Filament\Resources\GameSessions\Pages\ViewGameSession;
 use App\Filament\Resources\GameSessions\RelationManagers\ParticipantsRelationManager;
@@ -12,6 +13,7 @@ use App\Modules\Arena\Services\GameSessionService;
 use App\Modules\Arena\Services\PlayerService;
 use App\Modules\Booking\Models\Resource;
 use App\Modules\Display\Models\DisplayScreen;
+use App\Modules\Display\Services\CameraRelay;
 use App\Modules\Display\Services\DisplayStateBuilder;
 use App\Modules\Display\Services\PairingService;
 use Database\Seeders\BaseDataSeeder;
@@ -19,6 +21,8 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
@@ -188,7 +192,8 @@ class DisplayScreensTest extends TestCase
     public function test_the_lounge_screen_shows_local_cameras_between_ads_without_sending_video_through_the_server(): void
     {
         $lounge = DisplayScreen::query()->where('slug', 'lounge')->firstOrFail();
-        $state = app(DisplayStateBuilder::class)->build($lounge);
+        $lounge->forceFill(['settings' => ['cameras_source' => 'local']])->save();
+        $state = app(DisplayStateBuilder::class)->build($lounge->fresh());
 
         $this->assertSame('http://127.0.0.1:1984', $state['cameras']['url']);
         $this->assertSame(['cam1', 'cam2', 'cam3', 'cam4'], array_column($state['cameras']['streams'], 'stream'));
@@ -197,7 +202,7 @@ class DisplayScreensTest extends TestCase
         $this->assertArrayHasKey('live', $state);
 
         // doar go2rtc de pe același PC; o adresă publică este ignorată
-        $lounge->forceFill(['settings' => ['cameras_url' => 'https://camere.example.com', 'cameras' => "sala = Sala\nbad name! = X"]])->save();
+        $lounge->forceFill(['settings' => ['cameras_source' => 'local', 'cameras_url' => 'https://camere.example.com', 'cameras' => "sala = Sala\nbad name! = X"]])->save();
         $state = app(DisplayStateBuilder::class)->build($lounge->fresh());
         $this->assertNull($state['cameras']['url']);
         $this->assertSame([['stream' => 'sala', 'label' => 'Sala']], $state['cameras']['streams']);
@@ -206,5 +211,59 @@ class DisplayScreensTest extends TestCase
         $this->assertStringContainsString('frame-src \'self\' http://127.0.0.1:* http://localhost:*', $csp);
         $this->assertStringNotContainsString('upgrade-insecure-requests', $csp);
         $this->assertStringContainsString('upgrade-insecure-requests', $this->get('/')->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_the_tv_shows_the_lounge_cameras_from_the_site_only_while_it_is_watching_and_only_with_the_keys(): void
+    {
+        Storage::fake('local');
+        $lounge = DisplayScreen::query()->where('slug', 'lounge')->firstOrFail();
+        $state = app(DisplayStateBuilder::class)->build($lounge);
+        $this->assertSame(['source' => 'site', 'url' => '/api/display/lounge/cameras'], array_intersect_key($state['cameras'], array_flip(['source', 'url'])));
+
+        $agentKey = app(CameraRelay::class)->issueAgentToken($lounge);
+        $agent = ['Authorization' => "Bearer {$agentKey}"];
+        $this->getJson('/api/display/lounge/camera-agent/status', ['Authorization' => 'Bearer awc_gresit'])->assertUnauthorized();
+        $this->getJson('/api/display/lounge/camera-agent/status', $agent)->assertOk()->assertJson(['active' => false, 'cameras' => ['cam1', 'cam2', 'cam3', 'cam4']]);
+
+        // televizorul cere o poză: din acel moment programul de la recepție știe că trebuie să trimită
+        $tv = ['Authorization' => 'Bearer '.$this->pair($lounge)];
+        $this->get('/api/display/lounge/cameras/cam1')->assertUnauthorized();
+        $this->get('/api/display/lounge/cameras/cam1', $tv)->assertNoContent();
+        $this->getJson('/api/display/lounge/camera-agent/status', $agent)->assertJson(['active' => true]);
+
+        $jpeg = "\xFF\xD8\xFF\xE0".str_repeat('x', 100);
+        $this->post('/api/display/lounge/camera-agent/frames', [
+            'frames' => ['cam1' => UploadedFile::fake()->createWithContent('cam1.jpg', $jpeg), 'cam2' => UploadedFile::fake()->createWithContent('cam2.jpg', '<html>nu e poză</html>'),
+                'altceva' => UploadedFile::fake()->createWithContent('x.jpg', $jpeg)],
+            'errors' => json_encode(['cam3' => 'utilizator sau parola gresita']),
+        ], $agent)->assertOk()->assertJson(['stored' => 1, 'active' => true]);
+
+        $frame = $this->get('/api/display/lounge/cameras/cam1', $tv)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertSame($jpeg, $frame->getContent());
+        $this->get('/api/display/lounge/cameras/cam2', $tv)->assertNoContent();
+        $this->get('/api/display/lounge/cameras/necunoscuta', $tv)->assertNotFound();
+        $this->assertStringContainsString('1/4 camere trimise. Probleme: cam3: utilizator sau parola gresita', DisplayScreenResource::cameraAgentStatus($lounge->fresh()));
+
+        // fără televizor care să se uite, pozele se șterg de pe server
+        $this->travel(CameraRelay::VIEWER_SECONDS + 5)->seconds();
+        $this->getJson('/api/display/lounge/camera-agent/status', $agent)->assertJson(['active' => false]);
+        Storage::disk('local')->assertMissing('display-cameras/'.$lounge->id.'/cam1.jpg');
+
+        // managerul vede starea programului în setări și descarcă fișierul de setări din listă
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $manager = User::factory()->create(['is_active' => true]);
+        $manager->assignRole('manager');
+        $manager->saveAppAuthenticationSecret((new Google2FA)->generateSecretKey());
+        $this->actingAs($manager);
+        $this->get('/admin/display-screens/'.$lounge->id.'/edit')->assertOk()->assertSee('De unde vin imaginile');
+        Filament::setCurrentPanel('admin');
+        Livewire::test(ListDisplayScreens::class)->callAction(TestAction::make('camera_agent')->table($lounge))->assertFileDownloaded('camere.ini');
+
+        // fișierul de setări pentru recepție are cheia ecranului; cheia veche nu mai merge
+        $ini = DisplayScreenResource::cameraAgentIni($lounge, 'awc_cheie-noua');
+        $this->assertStringContainsString('cheie = "awc_cheie-noua"', $ini);
+        $this->assertStringContainsString('cam2 = "http://192.168.1.64/ISAPI/Streaming/channels/202/picture"', $ini);
+        app(CameraRelay::class)->issueAgentToken($lounge);
+        $this->getJson('/api/display/lounge/camera-agent/status', $agent)->assertUnauthorized();
     }
 }

@@ -1,0 +1,33 @@
+CAMERELE PE TELEVIZORUL DIN LOUNGE - direct din browserul televizorului
+(programul ruleaza pe calculatorul de la receptie, langa agentul casei de marcat)
+
+Cum functioneaza: calculatorul de la receptie ia cam o data pe secunda cate o poza de la fiecare camera Hikvision
+si o trimite site-ului. Televizorul deschide ecranul Lounge in browser si arata pozele, cu reclamele Another World
+intre ele. Pozele se trimit DOAR cat timp televizorul afiseaza ecranul; pe site se pastreaza doar ultima poza
+a fiecarei camere, fara arhiva, si se sterge cand nu se mai uita nimeni. Parolele camerelor raman pe acest calculator.
+
+1. Copiati fisierele din acest folder in folderul agentului casei de marcat: C:\AW-Agent-Casa
+   (langa folderul "php" si aw-fiscal-agent.php).
+2. In panou: Ecrane afisare -> Ecrane -> "Ecran 3 - Lounge" -> Mai mult -> Program camere (receptie)
+   -> Descarca camere.ini. Puneti camere.ini tot in C:\AW-Agent-Casa.
+3. Deschideti camere.ini cu Notepad si completati:
+     parola = 'parola camerelor sau a NVR-ului'   (lasati apostroafele)
+     utilizator = 'admin'                          (sau utilizatorul primit de la instalator)
+   La [camere], inlocuiti 192.168.1.64 cu IP-ul NVR-ului (sau al fiecarei camere).
+     Prin NVR: canalele sunt 102 (camera 1), 202 (camera 2), 302, 402.
+     Camere separate: fiecare rand are IP-ul camerei lui si canalul 102.
+   Verificare rapida: de pe acest calculator, adresa http://IP-NVR trebuie sa se deschida in browser.
+   Salvati.
+4. Dublu-clic pe CAMERE-1-PROBA.bat. Trebuie sa scrie "Trimise 4/4 camere".
+   Daca scrie "utilizator sau parola gresita" sau "camera nu raspunde", corectati camere.ini si repetati.
+5. Dublu-clic pe CAMERE-2-PORNIRE-AUTOMATA.bat (o singura data). De acum programul porneste singur cu Windows.
+6. Pe televizor: deschideti browserul la https://anotherworldcluj.ro/display/lounge, introduceti codul
+   din panou (Ecrane -> Lounge -> Mai mult -> Asociaza dispozitiv) si adaugati pagina la favorite.
+
+Alte fisiere:
+  CAMERE-3-STARE.bat    ultimele mesaje si daca programul ruleaza
+  CAMERE-4-OPRESTE.bat  oprire si anularea pornirii automate
+
+Calculatorul de la receptie trebuie sa fie pornit (fara Sleep) cat timp vreti camere pe televizor.
+Nu copiati camere.ini pe alte calculatoare: contine cheia ecranului si parola camerelor.
+Daca generati din panou un camere.ini nou, cel vechi nu mai functioneaza.

@@ -125,3 +125,17 @@ rulează materialele Another World din playlistul „Lounge — camere și recla
 - Grila de camere rămâne încărcată și doar se ascunde în timpul reclamelor, ca fluxurile să nu se reconecteze.
 - Chrome poate cere o singură dată permisiunea de acces la „dispozitivele din rețeaua locală” (pentru 127.0.0.1): se acceptă
   la prima pornire, înainte de modul kiosk, sau se aplică politica din `chrome-permite-camere-locale.reg`.
+
+### 9.1 Camerele prin site (televizorul deschide ecranul direct în browser)
+
+Varianta implicită (**Ecrane → Lounge → Camere → „De unde vin imaginile”: Prin site**) nu are nevoie de calculator lângă televizor.
+
+- Programul `aw-camere.php` (kitul `tools/lounge-cameras-site/`, `CITESTE-MA-CAMERE.txt`) rulează pe calculatorul de la recepție,
+  în folderul agentului casei de marcat, cu PHP-ul de acolo. Ia câte o poză pe secundă de la fiecare cameră Hikvision
+  (ISAPI `/ISAPI/Streaming/channels/102/picture`, autentificare digest) și o trimite site-ului.
+- Pozele se trimit **doar cât timp un televizor afișează ecranul**. Pe server se păstrează doar ultima poză a fiecărei camere,
+  în spațiul privat al aplicației, fără arhivă; se șterge când nu se mai uită nimeni (după ~30 de secunde). Pozele le poate citi
+  doar un ecran asociat, cu credențiala lui. Parolele camerelor rămân în `camere.ini`, pe calculatorul de la recepție.
+- `camere.ini` (cu cheia ecranului) se descarcă din **Ecrane → Lounge → Mai mult → Program camere (recepție)**. Un fișier nou
+  anulează cheia veche. Starea programului (câte camere trimite, ce erori are) apare în setările ecranului, la „Camere”.
+- Imaginea este o succesiune de poze (cam una pe secundă), nu video fluid. Pentru video fluid rămâne varianta go2rtc (secțiunea 9).

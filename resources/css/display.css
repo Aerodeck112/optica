@@ -273,6 +273,10 @@ body { font-family: var(--body); -webkit-font-smoothing: antialiased; text-rende
 .cams__cell { position: relative; margin: 0; overflow: hidden; border-radius: 22px; background: #000; border: 2px solid rgb(179 156 255 / 0.25); }
 .cams__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; pointer-events: none; }
 .cams__label { position: absolute; left: 18px; bottom: 16px; padding: 6px 16px; border-radius: 999px; background: rgb(5 4 15 / 0.72); font-size: 22px; font-weight: 600; color: var(--star); }
+.cams__frame--img { object-fit: cover; }
+.cams__wait { position: absolute; inset: 0; display: none; place-items: center; font-size: 24px; color: var(--mist); }
+.cams__cell.is-waiting .cams__wait { display: grid; }
+.cams__cell.is-waiting .cams__frame--img { opacity: 0.35; }
 .cams__missing { grid-column: 1 / -1; align-self: center; text-align: center; font-size: 34px; color: var(--mist); }
 .scene--cams { background: transparent; }
 .cams-chip { position: absolute; z-index: 31; left: 50%; top: 46px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 10px 28px; border-radius: 999px; background: rgb(5 4 15 / 0.82); border: 1px solid var(--line-strong); font-size: 24px; color: var(--mist); white-space: nowrap; }

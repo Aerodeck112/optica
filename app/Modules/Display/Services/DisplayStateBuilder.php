@@ -53,8 +53,10 @@ class DisplayStateBuilder
         if ($screen->type === 'live_arena') {
             $state['live'] = $this->live($screen, $now);
         } elseif ($screen->type === 'lounge') {
-            // camerele se văd direct de pe PC-ul ecranului (go2rtc); aici doar adresa locală și etichetele
-            $state['cameras'] = ['url' => $screen->camerasUrl(), 'streams' => $screen->cameras()];
+            // camerele: fie prin site (pozele trimise de programul de la recepție), fie direct de pe PC-ul ecranului (go2rtc)
+            $state['cameras'] = $config['cameras_source'] === 'site'
+                ? ['source' => 'site', 'url' => '/api/display/'.$screen->slug.'/cameras', 'streams' => $screen->cameras(), 'interval_ms' => 1000]
+                : ['source' => 'local', 'url' => $screen->camerasUrl(), 'streams' => $screen->cameras()];
             $state['live'] = $this->live($screen, $now);
         } else {
             $state['legends'] = $this->legendsBlock($config);
