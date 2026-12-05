@@ -184,7 +184,7 @@ class InvoiceResource extends Resource
                 SelectFilter::make('efactura_status')->label('e-Factura')->options(Invoice::EFACTURA_STATUSES)->multiple(),
                 Filter::make('efactura_todo')->label('De transmis în e-Factura')->query(fn (Builder $query) => $query->whereIn('efactura_status', ['pending', 'validated', 'error', 'rejected'])),
             ])
-            ->recordActions([ViewAction::make(), EditAction::make()->visible(fn (Invoice $record) => self::canEdit($record))]);
+            ->recordActions([ViewAction::make(), EditAction::make()->visible(fn (Invoice $record) => self::canEdit($record)), InvoiceActions::xml()]);
     }
 
     public static function infolist(Schema $schema): Schema

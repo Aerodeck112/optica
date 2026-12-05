@@ -26,7 +26,9 @@ class ViewInvoice extends ViewRecord
             EditAction::make()->label('Modifică ciorna')->visible(fn () => $this->getRecord()->status === 'draft'),
             InvoiceActions::issue()->after($refresh),
             InvoiceActions::pdf(),
+            InvoiceActions::xml(),
             InvoiceActions::efactura()->after($refresh),
+            InvoiceActions::uploadedManually()->after($refresh),
             InvoiceActions::storno(),
             InvoiceActions::exempt()->after($refresh),
         ];

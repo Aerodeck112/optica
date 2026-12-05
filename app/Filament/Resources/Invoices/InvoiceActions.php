@@ -6,6 +6,8 @@ use App\Modules\Audit\AuditLogger;
 use App\Modules\Booking\Models\Booking;
 use App\Modules\Finance\Efactura\AnafClient;
 use App\Modules\Finance\Efactura\EfacturaService;
+use App\Modules\Finance\Efactura\EfacturaValidator;
+use App\Modules\Finance\Efactura\UblInvoiceBuilder;
 use App\Modules\Finance\Models\Invoice;
 use App\Modules\Finance\Services\InvoiceService;
 use Closure;
@@ -13,7 +15,9 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Emitere, stornare și e-Factura. Regulile (numerotare, înghețare, transmitere unică) sunt în servicii. */
 final class InvoiceActions
@@ -47,6 +51,59 @@ final class InvoiceActions
         return Action::make('pdf')->label('PDF')->icon('heroicon-o-arrow-down-tray')->color('gray')
             ->visible(fn (Invoice $record) => $record->status === 'issued')
             ->url(fn (Invoice $record) => route('admin.invoices.pdf', $record), shouldOpenInNewTab: true);
+    }
+
+    /**
+     * XML-ul UBL / CIUS-RO pentru încărcare manuală în SPV. Dacă factura a fost deja generată pentru transmitere,
+     * se descarcă exact acel fișier; altfel se generează acum și se validează local, fără să schimbe starea facturii.
+     */
+    public static function xml(): Action
+    {
+        return Action::make('efactura_xml')->label('XML e-Factura')->icon('heroicon-o-code-bracket')->color('gray')
+            ->visible(fn (Invoice $record) => $record->status === 'issued' && (auth()->user()?->can('efactura.manage') || auth()->user()?->can('finance.view')))
+            ->action(function (Invoice $record): ?StreamedResponse {
+                $name = preg_replace('/[^A-Za-z0-9_-]/', '_', (string) $record->full_number).'.xml';
+                $current = $record->submissions()->where('is_current', true)->whereNotIn('status', ['validation_failed'])->first();
+                if ($current?->xml_path && Storage::disk('local')->exists($current->xml_path)) {
+                    app(AuditLogger::class)->log('efactura.xml_downloaded', $record, ['submission_id' => $current->id]);
+
+                    return Storage::disk('local')->download($current->xml_path, $name, ['Content-Type' => 'application/xml', 'Cache-Control' => 'no-store']);
+                }
+
+                try {
+                    $xml = app(UblInvoiceBuilder::class)->build($record);
+                } catch (RuntimeException $e) {
+                    Notification::make()->danger()->title('XML-ul nu a putut fi generat')->body($e->getMessage())->persistent()->send();
+
+                    return null;
+                }
+                $errors = app(EfacturaValidator::class)->validate($record, $xml);
+                if ($errors) {
+                    Notification::make()->danger()->title('XML-ul are erori și ar fi respins de ANAF')
+                        ->body(implode("\n", array_slice($errors, 0, 5)))->persistent()->send();
+
+                    return null;
+                }
+                app(AuditLogger::class)->log('efactura.xml_downloaded', $record);
+
+                return response()->streamDownload(function () use ($xml) {
+                    echo $xml;
+                }, $name, ['Content-Type' => 'application/xml', 'Cache-Control' => 'no-store']);
+            });
+    }
+
+    /** După o încărcare manuală în SPV: factura nu mai apare „de transmis” și nu se mai poate trimite a doua oară din panou. */
+    public static function uploadedManually(): Action
+    {
+        return Action::make('efactura_manual')->label('Am încărcat-o în SPV')->icon('heroicon-o-check')->color('gray')
+            ->visible(fn (Invoice $record) => $record->status === 'issued' && in_array($record->efactura_status, ['pending', 'validated', 'error', 'rejected'], true) && auth()->user()?->can('efactura.manage'))
+            ->modalDescription('Folosiți după ce ați încărcat XML-ul în SPV (Spațiul Privat Virtual ANAF). Factura trece în starea „Trimis” și nu se mai transmite din panou. Rezultatul (acceptat / respins) se verifică în SPV.')
+            ->schema([TextInput::make('upload_index')->label('Index de încărcare din SPV (opțional)')->maxLength(40)])
+            ->action(function (Invoice $record, array $data) {
+                $record->forceFill(['efactura_status' => 'sent'])->save();
+                app(AuditLogger::class)->log('efactura.uploaded_manually', $record, ['upload_index' => $data['upload_index'] ?? null]);
+                Notification::make()->success()->title('Factura este marcată ca încărcată în SPV.')->send();
+            });
     }
 
     public static function storno(): Action

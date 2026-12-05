@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Filament\Resources\Invoices\Pages\ViewInvoice;
+use App\Models\User;
 use App\Modules\Core\Models\Integration;
 use App\Modules\Crm\Models\Customer;
 use App\Modules\Finance\Efactura\EfacturaService;
@@ -9,11 +11,14 @@ use App\Modules\Finance\Models\DocumentSeries;
 use App\Modules\Finance\Models\Invoice;
 use App\Modules\Finance\Services\InvoiceService;
 use Database\Seeders\BaseDataSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 use RuntimeException;
 use Tests\Support\BookingFixtures;
 use Tests\TestCase;
@@ -66,6 +71,39 @@ class EfacturaTest extends TestCase
         $this->assertStringContainsString('<cbc:CompanyID>RO76543210</cbc:CompanyID>', $xml);
         $this->assertStringContainsString('<cbc:PayableAmount currencyID="RON">840.00</cbc:PayableAmount>', $xml);
         $this->assertSame('validated', $submission->invoice->refresh()->efactura_status);
+    }
+
+    private function accountant(): User
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $user = User::factory()->create(['is_active' => true]);
+        $user->assignRole('accountant');
+        Filament::setCurrentPanel('admin');
+
+        return $user;
+    }
+
+    public function test_the_accountant_downloads_the_xml_for_spv_and_marks_the_manual_upload(): void
+    {
+        $invoice = $this->issuedFor($this->company());
+        $page = Livewire::actingAs($this->accountant())->test(ViewInvoice::class, ['record' => $invoice->getRouteKey()]);
+
+        $page->callAction('efactura_xml')->assertFileDownloaded('AWT00001.xml');
+        $this->assertSame('pending', $invoice->refresh()->efactura_status);
+        $this->assertSame(0, $invoice->submissions()->count());
+
+        $page->callAction('efactura_manual', ['upload_index' => '5001234567']);
+        $this->assertSame('sent', $invoice->refresh()->efactura_status);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'efactura.uploaded_manually']);
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])->assertActionHidden('efactura')->assertActionVisible('efactura_xml');
+    }
+
+    public function test_the_xml_is_not_downloaded_when_anaf_would_reject_it(): void
+    {
+        $invoice = $this->issuedFor(['type' => 'company', 'company_name' => 'Fără Adresă SRL', 'company_tax_id' => '11111111']);
+
+        Livewire::actingAs($this->accountant())->test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+            ->callAction('efactura_xml')->assertNoFileDownloaded()->assertNotified('XML-ul are erori și ar fi respins de ANAF');
     }
 
     public function test_incomplete_buyer_address_fails_local_validation(): void
