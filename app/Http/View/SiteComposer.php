@@ -13,6 +13,7 @@ use App\Modules\Core\Models\Integration;
 use App\Modules\Core\Settings\SettingsRepository;
 use App\Modules\Marketing\Models\PromoCode;
 use App\Support\LocalTime;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
@@ -170,8 +171,38 @@ class SiteComposer
             'cta' => $text('cta') ?: __('site.book_cta'),
             'url' => $link !== '' && LinkResolver::isSafe($link) ? $link : lroute('booking.show', [], $locale),
             'note' => $text('note'),
+            'style' => $text('style') === 'calendar' ? 'calendar' : 'sunset',
+            'calendar' => $until !== '' ? $this->campaignCalendar($until) : null,
             // cheia se schimbă odată cu textul: o ofertă nouă apare din nou chiar dacă cea veche a fost închisă azi
             'key' => 'promo-'.substr(md5($text('title').$text('price').$text('subtitle')), 0, 10),
+        ];
+    }
+
+    /**
+     * Zilele lunii în care se termină campania, pentru calendarul din popup.
+     *
+     * @return array{month: string, offset: int, days: list<array{day: int, state: string}>, left: int}
+     */
+    private function campaignCalendar(string $until): array
+    {
+        $end = CarbonImmutable::parse($until);
+        $today = LocalTime::now()->toDateString();
+        $days = [];
+        for ($day = $end->startOfMonth(); $day->lte($end->endOfMonth()); $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $days[] = ['day' => $day->day, 'state' => match (true) {
+                $date > $until => 'after',
+                $date < $today => 'past',
+                $date === $today => 'today',
+                default => 'left',
+            }];
+        }
+
+        return [
+            'month' => $end->translatedFormat('F Y'),
+            'offset' => $end->startOfMonth()->dayOfWeekIso - 1,
+            'days' => $days,
+            'left' => count(array_filter($days, fn (array $d) => in_array($d['state'], ['today', 'left'], true))),
         ];
     }
 

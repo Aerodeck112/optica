@@ -86,8 +86,11 @@ final class SettingsSchema
             // ——— Site ———
             'site.opening_popup' => ['group' => 'site', 'label' => 'Popup cu oferta de deschidere (codul WELCOME13) la intrarea pe site', 'type' => 'bool', 'default' => true,
                 'help' => 'Apare o dată pe zi pentru fiecare vizitator, cât timp codul se poate folosi.'],
-            'site.promo_popup' => ['group' => 'site', 'label' => 'Popup promoțional (stil „sunset”) la intrarea pe site', 'type' => 'bool', 'default' => false,
+            'site.promo_popup' => ['group' => 'site', 'label' => 'Popup promoțional la intrarea pe site', 'type' => 'bool', 'default' => false,
                 'help' => 'Apare o dată pe zi pentru fiecare vizitator, nu pe paginile de rezervare. Textele de mai jos se pot schimba oricând.'],
+            'site.promo_popup_style' => ['group' => 'site', 'label' => 'Popup promoțional — aspect', 'type' => 'select', 'default' => 'sunset',
+                'options' => ['sunset' => 'Apus cu palmieri (folosit la GTA VI)', 'calendar' => 'Campanie cu calendarul lunii (culorile Another World)'],
+                'help' => 'La „Campanie”: titlul mare e prețul nou, „prețul” apare tăiat (prețul vechi), iar calendarul arată zilele rămase până la data de final.'],
             'site.promo_popup_kicker' => ['group' => 'site', 'label' => 'Popup promoțional — rândul de sus', 'type' => 'string', 'default' => 'Nou la Another World'],
             'site.promo_popup_title' => ['group' => 'site', 'label' => 'Popup promoțional — titlul mare', 'type' => 'string', 'default' => 'GTA VI'],
             'site.promo_popup_subtitle' => ['group' => 'site', 'label' => 'Popup promoțional — subtitlu', 'type' => 'string', 'default' => 'Acum pe PlayStation, la noi în Cluj'],

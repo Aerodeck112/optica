@@ -376,6 +376,8 @@
   .choice:has(input:focus-visible) { outline: 3px solid var(--cyan); outline-offset: 3px; }
   .choice__title { font-weight: 700; }
   .choice__meta { color: var(--mist); font-size: var(--fs-sm); }
+  .choice__meta del { color: var(--dim); text-decoration-color: var(--crimson-hi); }
+  .choice__offer { color: var(--cyan); font-weight: 600; }
 
   .stepper-input { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); }
   .stepper-input button { width: 3rem; height: 3rem; border: 0; background: transparent; font-size: 1.25rem; border-radius: var(--radius-pill); }
@@ -840,6 +842,41 @@
   @media (max-width: 560px) { .gta-pop__actions .btn { flex: 1 1 auto; } }
   @media (prefers-reduced-motion: reduce) { .gta-pop[open] { animation: none; } }
 
+  /* ——— Popup de campanie (aspect „Campanie”): prețul mare + luna ca pardoseala arenei ——— */
+  .cal-pop { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(52rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-l); color: var(--star);
+    display: grid; grid-template-columns: 1.05fr 1fr; background: radial-gradient(120% 90% at 85% 110%, rgb(123 77 255 / 0.45), transparent 60%), linear-gradient(160deg, var(--deep), var(--midnight) 45%, var(--abyss)); }
+  .cal-pop:not([open]) { display: none; }
+  .cal-pop::backdrop { background: rgb(5 4 15 / 0.8); backdrop-filter: blur(4px); }
+  .cal-pop[open] { animation: pop-in 0.6s var(--ease-out); }
+  .cal-pop__close { position: absolute; top: var(--space-4); right: var(--space-4); z-index: 3; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: rgb(5 4 15 / 0.6); color: var(--star); cursor: pointer; }
+  .cal-pop__close svg { width: 1.1rem; height: 1.1rem; }
+  .cal-pop__body { display: grid; align-content: center; justify-items: start; padding: clamp(1.75rem, 1rem + 3.5vw, 3.25rem); }
+  .cal-pop__kicker { font-weight: 600; font-size: var(--fs-sm); color: var(--cyan); }
+  .cal-pop__title { display: grid; justify-items: start; margin-top: var(--space-3); font-family: var(--font-display); font-weight: 800; line-height: 0.9; letter-spacing: -0.03em; }
+  .cal-pop__old { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem); font-weight: 600; color: var(--dim); text-decoration-thickness: 0.12em; text-decoration-color: var(--crimson-hi); }
+  .cal-pop__new { margin-top: var(--space-2); font-size: clamp(3.75rem, 2.4rem + 6vw, 6.25rem); background: linear-gradient(100deg, #fff 30%, var(--violet-soft) 70%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cal-pop__subtitle { margin-top: var(--space-4); max-width: 22rem; font-size: var(--fs-md); color: var(--mist); line-height: 1.35; }
+  .cal-pop__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .cal-pop__month { position: relative; display: grid; align-content: center; gap: var(--space-4); padding: clamp(1.5rem, 1rem + 3vw, 3rem) clamp(1.25rem, 0.8rem + 2.5vw, 2.75rem); padding-top: clamp(3.5rem, 2rem + 4vw, 4.5rem); overflow: hidden; }
+  .cal-pop__left { display: grid; gap: 0.15rem; font-size: var(--fs-sm); color: var(--mist); }
+  .cal-pop__left strong { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--star); font-weight: 700; }
+  .cal-pop__floor { perspective: 46rem; perspective-origin: 50% 0; }
+  .cal-pop__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; margin: 0; padding: 0; list-style: none; transform: rotateX(28deg); transform-origin: 50% 0; }
+  .cal-pop__grid li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 0.4rem; font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cal-pop__grid li:first-child { grid-column-start: calc(var(--offset) + 1); }
+  .cal-pop__grid .is-left { border: 1px solid rgb(62 230 255 / 0.55); background: rgb(62 230 255 / 0.1); color: var(--star); box-shadow: 0 0 14px rgb(62 230 255 / 0.18) inset; }
+  .cal-pop__grid .is-today { background: var(--magenta); color: #fff; box-shadow: 0 0 22px rgb(242 61 179 / 0.6); }
+  .cal-pop__grid .is-past { color: var(--dim); background: rgb(169 176 214 / 0.06); text-decoration: line-through; text-decoration-color: rgb(169 176 214 / 0.4); }
+  .cal-pop__grid .is-after { color: rgb(169 176 214 / 0.35); border: 1px dashed var(--line); }
+  .cal-pop__note { grid-column: 1 / -1; padding: 0 clamp(1.75rem, 1rem + 3.5vw, 3.25rem) var(--space-5); font-size: 0.75rem; line-height: 1.4; color: var(--dim); }
+  @media (max-width: 720px) {
+    .cal-pop { grid-template-columns: 1fr; }
+    .cal-pop__body { padding-bottom: var(--space-4); }
+    .cal-pop__month { padding-top: var(--space-2); }
+    .cal-pop__actions .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cal-pop[open] { animation: none; } }
+
   /* ——— Declarația de participare ——— */
   .signature-pad { display: block; width: 100%; max-width: 40rem; aspect-ratio: 600 / 220; margin-top: var(--space-3); border-radius: var(--radius-m); border: 1px dashed var(--line-strong); background: #fff; touch-action: none; cursor: crosshair; }
   .avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr)); gap: var(--space-2); max-width: 40rem; }
@@ -1034,6 +1071,8 @@
   .package--featured { border-color: var(--crimson); background: linear-gradient(170deg, rgb(230 28 74 / 0.14), rgb(10 16 51 / 0.6)); }
   .package__price { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-xl); line-height: 1; }
   .package__price small { font-family: var(--font-body); font-size: var(--fs-sm); color: var(--mist); font-weight: 500; }
+  .package__old-price { display: block; margin-bottom: var(--space-2); font-size: var(--fs-md); font-weight: 600; color: var(--dim); text-decoration-thickness: 2px; text-decoration-color: var(--crimson-hi); }
+  .package__offer { display: block; margin-top: var(--space-3); font-family: var(--font-body); font-size: var(--fs-sm); font-weight: 600; color: var(--cyan); line-height: 1.35; }
   .package__facts { display: grid; gap: var(--space-2); color: var(--mist); font-size: var(--fs-sm); list-style: none; padding: 0; }
   .package__included { display: grid; gap: var(--space-2); list-style: none; padding: 0; font-size: var(--fs-sm); }
   .package__included li { display: grid; grid-template-columns: 1.25rem 1fr; gap: var(--space-2); }

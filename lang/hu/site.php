@@ -184,6 +184,7 @@ return [
     'lightbox_next' => 'Következő',
     'leave_empty' => 'Hagyd üresen ezt a mezőt',
     'popup' => [
+        'days_left' => '{1} Az ajánlat utolsó napja|[2,19] Még :count nap|[20,*] Még :count nap',
         'close' => 'Bezárás',
         'weekday' => 'Péntek',
         'month' => 'november',
@@ -426,6 +427,8 @@ return [
         'compare' => 'Csomagok összehasonlítása',
         'from' => 'már',
         'per_person' => '/ résztvevő',
+        'old_price' => 'Régi ár',
+        'offer_until' => ':date-ig',
         'price_on_request' => 'Ár kérésre',
         'participants' => ':min–:max résztvevő',
         'participants_max' => 'legfeljebb :max résztvevő',

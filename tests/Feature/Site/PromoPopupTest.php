@@ -32,10 +32,13 @@ class PromoPopupTest extends TestCase
         SiteComposer::flush();
     }
 
-    public function test_the_promo_popup_is_on_after_the_update_and_shows_the_offer_but_not_on_the_booking_page(): void
+    public function test_the_sunset_look_shows_the_texts_from_the_settings_but_not_on_the_booking_page(): void
     {
-        $this->get('/')->assertOk()->assertSee('id="promo-popup"', false)
-            ->assertSee('GTA VI')->assertSee('Acum pe PlayStation, la noi în Cluj')->assertSee('15 lei / oră')->assertSee('nu este afiliat');
+        $this->setting('site.promo_popup_style', 'sunset');
+        $this->setting('site.promo_popup_title', 'GTA VI');
+        $this->setting('site.promo_popup_until', null);
+
+        $this->get('/')->assertOk()->assertSee('class="gta-pop"', false)->assertSee('GTA VI');
         $this->get('/rezervare')->assertOk()->assertDontSee('id="promo-popup"', false);
     }
 

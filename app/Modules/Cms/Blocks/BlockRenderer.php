@@ -252,7 +252,7 @@ class BlockRenderer
     {
         $packages = Package::query()->active()->publishedIn($locale)
             ->when(! empty($d['type']) && $d['type'] !== 'all', fn ($q) => $q->where('type', $d['type']))
-            ->with('cover')
+            ->with(['cover', 'priceRules'])
             ->get();
 
         return [

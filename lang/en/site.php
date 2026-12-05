@@ -184,6 +184,7 @@ return [
     'lightbox_next' => 'Next',
     'leave_empty' => 'Leave this field empty',
     'popup' => [
+        'days_left' => '{1} Last day of the offer|[2,19] :count days left|[20,*] :count days left',
         'close' => 'Close',
         'weekday' => 'Friday',
         'month' => 'November',
@@ -426,6 +427,8 @@ return [
         'compare' => 'Compare packages',
         'from' => 'from',
         'per_person' => '/ participant',
+        'old_price' => 'Old price',
+        'offer_until' => 'until :date',
         'price_on_request' => 'Price on request',
         'participants' => ':min–:max participants',
         'participants_max' => 'up to :max participants',

@@ -183,6 +183,7 @@ return [
     'lightbox_next' => 'Următoarea',
     'leave_empty' => 'Lăsați acest câmp gol',
     'popup' => [
+        'days_left' => '{1} Ultima zi a ofertei|[2,19] Mai sunt :count zile|[20,*] Mai sunt :count de zile',
         'close' => 'Închide',
         'weekday' => 'Vineri',
         'month' => 'noiembrie',
@@ -425,6 +426,8 @@ return [
         'compare' => 'Compară pachetele',
         'from' => 'de la',
         'per_person' => '/ participant',
+        'old_price' => 'Preț vechi',
+        'offer_until' => 'până pe :date',
         'price_on_request' => 'Preț la cerere',
         'participants' => ':min–:max participanți',
         'participants_max' => 'până la :max participanți',

@@ -93,7 +93,7 @@
     @include('site.partials.cookies')
 
     @if ($promoPopup ?? null)
-        @include('site.partials.promo-popup', ['pop' => $promoPopup])
+        @include($promoPopup['style'] === 'calendar' ? 'site.partials.promo-popup-calendar' : 'site.partials.promo-popup', ['pop' => $promoPopup])
     @elseif ($openingPopup ?? null)
         @include('site.partials.opening-popup', ['pop' => $openingPopup])
     @endif

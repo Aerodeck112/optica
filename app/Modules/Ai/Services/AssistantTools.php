@@ -147,7 +147,7 @@ class AssistantTools
 
     private function listPackages(string $type): array
     {
-        $packages = Package::query()->active()->publishedIn('ro')->when($type !== 'any', fn ($q) => $q->where('type', $type))->get();
+        $packages = Package::query()->active()->publishedIn('ro')->when($type !== 'any', fn ($q) => $q->where('type', $type))->with('priceRules')->get();
 
         return ['packages' => $packages->map(fn (Package $p) => array_filter([
             'id' => $p->id,
@@ -157,6 +157,9 @@ class AssistantTools
             'booking' => $p->supportsInstantBooking() && $this->settings->bool('booking.online_enabled') ? 'rezervare online' : 'cerere de disponibilitate (confirmă echipa)',
             'session' => $p->session_mode === 'shared' ? 'sesiune comună' : 'sesiune privată',
             'price' => $p->price_minor !== null && $p->pricing_model !== 'quote' ? Money::format($p->price_minor).($p->pricing_model === 'per_person' ? ' / persoană' : ' / rezervare') : 'la cerere',
+            'offer' => ($offer = $p->pricing_model !== 'quote' ? $p->currentOffer() : null)
+                ? $offer->label.': '.Money::format($offer->price_minor).($p->pricing_model === 'per_person' ? ' / persoană' : ' / rezervare').' pentru sesiunile din '.($offer->valid_from ? $offer->valid_from->format('d.m.Y').'–' : 'până pe ').$offer->valid_until->format('d.m.Y')
+                : null,
             'booking_minutes' => $p->slot_minutes,
             'play_minutes' => $p->play_minutes,
             'participants' => $p->max_participants ? ($p->min_participants ?: 1).'–'.$p->max_participants : null,

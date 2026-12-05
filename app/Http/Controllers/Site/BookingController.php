@@ -35,7 +35,7 @@ class BookingController extends Controller
     public function show(Request $request)
     {
         $locale = app()->getLocale();
-        $packages = Package::query()->active()->publishedIn($locale)->with('addons')->get();
+        $packages = Package::query()->active()->publishedIn($locale)->with(['addons', 'priceRules'])->get();
 
         $selected = null;
         if ($slug = $request->query('pachet')) {

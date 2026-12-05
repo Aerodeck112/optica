@@ -54,13 +54,15 @@
                     <legend><h2>{{ __('site.booking.choose_experience') }}</h2></legend>
                     <div class="choice-grid mt-5">
                         @foreach ($packages as $package)
+                            @php($offer = $package->currentOffer())
                             <label class="choice">
                                 <input type="radio" name="package_id" value="{{ $package->id }}" @checked($selectedId === $package->id) required>
                                 <span class="choice__title">{{ $package->name }}</span>
                                 <span class="choice__meta">
-                                    @if ($package->hasPrice()){{ money($package->price_minor) }}@if ($package->pricing_model === 'per_person') {{ __('site.packages.per_person') }}@endif@else{{ __('site.packages.price_on_request') }}@endif
+                                    @if ($package->hasPrice())@if ($offer)<del><span class="visually-hidden">{{ __('site.packages.old_price') }}: </span>{{ money($package->price_minor) }}</del> @endif{{ money($offer?->price_minor ?? $package->price_minor) }}@if ($package->pricing_model === 'per_person') {{ __('site.packages.per_person') }}@endif@else{{ __('site.packages.price_on_request') }}@endif
                                     @if ($package->slot_minutes) — {{ __('site.packages.slot', ['minutes' => $package->slot_minutes]) }}@endif
                                 </span>
+                                @if ($offer)<span class="choice__meta choice__offer">{{ $offer->label }}, {{ __('site.packages.offer_until', ['date' => $offer->valid_until->translatedFormat('j F')]) }}</span>@endif
                                 @if ($package->summary)<span class="choice__meta">{{ $package->summary }}</span>@endif
                             </label>
                         @endforeach

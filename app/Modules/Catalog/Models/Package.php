@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Models;
 use App\Modules\Cms\Models\Media;
 use App\Modules\Core\Concerns\PublishedInLocales;
 use App\Modules\Core\Settings\SettingsRepository;
+use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -82,6 +83,27 @@ class Package extends Model
     public function hasPrice(): bool
     {
         return $this->price_minor !== null;
+    }
+
+    /**
+     * Prețul special valabil azi pentru orice oră (de ex. o campanie pe o lună), mai mic decât prețul de bază.
+     * Regulile limitate la anumite zile sau ore nu se afișează ca ofertă — se aplică doar la calculul rezervării.
+     */
+    public function currentOffer(): ?PriceRule
+    {
+        if (! $this->hasPrice()) {
+            return null;
+        }
+        $today = LocalTime::now()->toDateString();
+        $rules = $this->relationLoaded('priceRules') ? $this->priceRules : $this->priceRules()->get();
+
+        return $rules->first(fn (PriceRule $rule) => $rule->is_active
+            && $rule->price_minor !== null
+            && $rule->price_minor < $this->price_minor
+            && empty($rule->weekdays) && ! $rule->time_from && ! $rule->time_until
+            && $rule->valid_until !== null
+            && (! $rule->valid_from || $rule->valid_from->toDateString() <= $today)
+            && $rule->valid_until->toDateString() >= $today);
     }
 
     /** Poate fi rezervat instant (cu slot blocat), nu doar ca cerere. */
