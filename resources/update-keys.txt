@@ -4,3 +4,5 @@
 # Without a key, Sistem → Actualizări shows updates as "not configured" and accepts no package.
 # Optica Optofarm – cheia de semnare a furnizorului, generată 19.10.2026
 ihrMf5Ry3Zo17Z4x6DUNj+RM6hf+YD1Jfuf70aGAOb8=
+# Cheia de semnare nr. 2, generata 08.12.2026 (cheia nr. 1 ramane de incredere)
+mZxG00GE02KIw3o4i8MGtIaUUqC6i20O6SEMwyocxWA=
