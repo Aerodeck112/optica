@@ -157,7 +157,7 @@ Format: fiecare decizie are ID, context, decizie, motiv și dacă este reversibi
 - Cifrele din hero (1991, 8 puncte de lucru, ~70 de specialiști, peste 50.000 de pacienți pe an) sunt cele din textele site-ului confirmate de beneficiar (N-02) și se pot corecta din centrul de traduceri.
 
 ### D-028 Verificarea în doi pași este dezactivată la moment
-- La cererea beneficiarului, 2FA nu mai este obligatorie în pachetul 0.6.0-rc2: `TWO_FACTOR_ENFORCED` are acum valoarea implicită `false`.
+- La cererea beneficiarului, 2FA nu mai este obligatorie în pachetul 0.6.0-rc3: `TWO_FACTOR_ENFORCED` are acum valoarea implicită `false`.
 - Utilizatorii care și-au configurat deja 2FA continuă să primească cererea de cod; funcția rămâne în aplicație (configurare, resetare din Administrare → Utilizatori).
 - Diagnosticul afișează un avertisment cât timp 2FA nu este obligatorie. **Înainte de a lucra cu datele reale ale pacienților** se setează `TWO_FACTOR_ENFORCED=true` în `.env` (rolurile superadministrator, administrator operațional, manager de locație și financiar).
 - Testele rulează cu `TWO_FACTOR_ENFORCED=true` (`phpunit.xml`) și există un test pentru varianta dezactivată.

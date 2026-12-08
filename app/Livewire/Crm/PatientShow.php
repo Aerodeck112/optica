@@ -126,7 +126,7 @@ class PatientShow extends Component
         $data = $this->validate([
             'form.last_name' => ['required', 'string', 'max:100'],
             'form.first_name' => ['required', 'string', 'max:100'],
-            'form.birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today', 'after:1900-01-01'],
+            'form.birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.now(config('optica.clinic_timezone'))->toDateString(), 'after:1900-01-01'],
             'form.sex' => ['nullable', Rule::in(['female', 'male', 'other'])],
             'form.phone' => ['nullable', 'string', 'max:32', 'regex:/^[0-9 +().-]{6,}$/'],
             'form.email' => ['nullable', 'email', 'max:190'],

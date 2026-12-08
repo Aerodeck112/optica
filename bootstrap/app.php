@@ -14,6 +14,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 // First request after unzipping: a production .env with a fresh key (INS-01).
@@ -54,6 +55,20 @@ return Application::configure(basePath: dirname(__DIR__))
             app()->setLocale($request->segment(1) === 'hu' ? 'hu' : 'ro');
 
             return app(NotFoundResponder::class)->respond($request);
+        });
+        // A POST-only address opened as a normal page (a redirect that turned a POST into a GET, a reload, a typed
+        // address). The log keeps what is needed to find the cause: path, scheme, previous page.
+        $exceptions->render(function (MethodNotAllowedHttpException $e, Request $request) {
+            logger()->warning('405 Method Not Allowed', [
+                'method' => $request->method(),
+                'path' => $request->path(),
+                'secure' => $request->isSecure(),
+                'app_url' => config('app.url'),
+                'referer' => $request->headers->get('referer'),
+                'allowed' => $e->getHeaders()['Allow'] ?? null,
+            ]);
+
+            return null;
         });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

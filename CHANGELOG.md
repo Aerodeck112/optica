@@ -2,12 +2,18 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Versiunile urmează SemVer.
 
-## [0.6.0-rc2] – 2026-12-08
+## [0.6.0-rc3] – 2026-12-09
 ### Adăugat
 - Ghid pentru administratorul platformei (`docs/GHID-ADMINISTRATOR.md`) și ghid pentru personalul de la recepție (`docs/GHID-RECEPTIE.md`).
 - Diagnostic: avertisment cât timp verificarea în doi pași nu este obligatorie.
+- Sistem → Actualizări: pachetul se verifică singur imediat după alegerea fișierului; rămâne un singur clic, **Pornește actualizarea**.
+- Pagină clară pentru eroarea 405 (adresă deschisă direct, în loc de formular), cu înregistrare în jurnal a adresei, schemei și paginii anterioare.
+
+### Corectat
+- Validarea datelor „azi” (serviciu efectuat, data nașterii, rechemare) folosea ora UTC: între 00:00 și 02:00, ora României, data de azi era respinsă. Acum se folosește ora clinicii.
 
 ### Modificat
+- Adresele generate (de exemplu cele de încărcare) folosesc `https` când `APP_URL` începe cu `https://`.
 - Verificarea în doi pași (2FA) nu mai este obligatorie în mod implicit (`TWO_FACTOR_ENFORCED=false`, vezi D-028). Cine și-a configurat deja 2FA continuă să o folosească. Se reactivează cu `TWO_FACTOR_ENFORCED=true` în `.env`.
 
 ## [0.6.0-rc1] – 2026-10-19

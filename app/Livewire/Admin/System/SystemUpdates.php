@@ -30,6 +30,14 @@ class SystemUpdates extends Component
         $this->authorize('system.updates');
     }
 
+    /** The package is checked as soon as it is uploaded: the administrator only has to start the update. */
+    public function updatedPackage(): void
+    {
+        if ($this->package !== null) {
+            $this->checkPackage();
+        }
+    }
+
     public function checkPackage(): void
     {
         $this->packageErrors = [];

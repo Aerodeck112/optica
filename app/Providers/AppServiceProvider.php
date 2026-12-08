@@ -24,6 +24,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\FileLoader;
 use Livewire\Livewire;
@@ -68,6 +69,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // Generated addresses (signed upload links, redirects) follow the public address: a link built as http://
+        // on a site served over https is redirected by the host, and the redirect turns a POST into a GET (405).
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         // Short, stable names for polymorphic links (tasks, audit), independent of class names.
         Relation::morphMap([

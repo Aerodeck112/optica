@@ -73,7 +73,7 @@ class FinanceTab extends Component
         $this->validate([
             'description' => ['required', 'string', 'max:300'],
             'amount' => ['required', fn ($a, $v, $fail) => Money::isValid($v) && Money::parse($v) >= 0 ? null : $fail(__('finance.errors.amount_invalid'))],
-            'performedOn' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'performedOn' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now(config('optica.clinic_timezone'))->toDateString()],
             'locationId' => ['required_without:appointmentId', 'nullable', 'integer'],
         ], [], ['description' => __('finance.charge_description'), 'amount' => __('finance.amount'), 'performedOn' => __('finance.performed_on')]);
         $appointment = $this->appointmentId ? Appointment::where('patient_id', $this->patientId)->findOrFail($this->appointmentId) : null;

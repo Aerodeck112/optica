@@ -31,7 +31,7 @@ class CommunicationsTab extends Component
     {
         $this->authorize('communications.send');
         $this->validate([
-            'recallDate' => ['required', 'date_format:Y-m-d', 'after:today'],
+            'recallDate' => ['required', 'date_format:Y-m-d', 'after:'.now(config('optica.clinic_timezone'))->toDateString()],
             'recallLocation' => ['required', 'integer', 'exists:locations,id'],
         ], [], ['recallDate' => __('messages.patient.recall_date'), 'recallLocation' => __('crm.fields.location')]);
         $sendAt = CarbonImmutable::parse($this->recallDate.' 10:00', config('optica.clinic_timezone'))->utc();

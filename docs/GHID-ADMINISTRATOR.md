@@ -292,7 +292,7 @@ Platforma are nevoie de **un singur cron, la fiecare minut**, cu linia afișată
 
 ### Actualizări (**Sistem → Actualizări**)
 1. Primiți de la furnizor `optica-<versiune>-update.zip`.
-2. **Verifică pachetul**: se controlează semnătura (cheia furnizorului), versiunea, PHP, spațiul și integritatea fiecărui fișier. Un pachet nevalid este respins, cu motivul, și rămâne în istoric.
+2. **Alegeți fișierul.** De la versiunea 0.6.0-rc3, pachetul se verifică singur imediat ce a fost încărcat (în versiunile mai vechi apăsați și **Verifică pachetul**). Se controlează semnătura (cheia furnizorului), versiunea, PHP, spațiul și integritatea fiecărui fișier. Un pachet nevalid este respins, cu motivul, și rămâne în istoric. **Pachetul de actualizare** (`…-update.zip`) este cel care se încarcă aici; arhiva de **instalare** (`…-install.zip`) nu se folosește la actualizare și este respinsă cu „Pachetul nu conține un manifest valid”.
 3. Citiți versiunile și changelogul (RO/HU), apoi apăsați **Pornește actualizarea** **doar** când clinica nu lucrează și confirmați („Aplicația va fi indisponibilă pentru ceilalți utilizatori pe durata actualizării”).
 4. Actualizarea face singură: backup → **mod mentenanță** (vizitatorii văd 503) → fișiere → migrări → permisiuni noi → verificări → ieșire din mentenanță. Rămâneți pe pagină; dacă o închideți, actualizarea se poate relua.
 5. La eroare, aplicația **revine automat** la starea dinainte (fișiere și bază de date).

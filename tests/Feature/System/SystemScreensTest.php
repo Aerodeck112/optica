@@ -109,7 +109,6 @@ class SystemScreensTest extends TestCase
 
         Livewire::actingAs($admin)->test(SystemUpdates::class)
             ->set('package', UploadedFile::fake()->createWithContent('optica-99.0.0-update.zip', (string) file_get_contents($path)))
-            ->call('checkPackage')
             ->assertSet('packageErrors', [__('system.updates.errors.signature')]);
         $this->assertSame('rejected', DB::table('update_runs')->value('status'));
         $this->assertSame(config('optica.version'), trim((string) file_get_contents(base_path('VERSION'))));
