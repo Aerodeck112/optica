@@ -85,6 +85,22 @@ class LoginTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'auth.two_factor_enabled']);
     }
 
+    public function test_two_factor_can_be_switched_off_without_locking_out_enrolled_users(): void
+    {
+        config(['optica.security.two_factor_enforced' => false]);
+
+        $this->staff('superadmin', ['email' => 'admin@example.test', 'all_locations' => true]);
+        $this->post('/crm/login', ['email' => 'admin@example.test', 'password' => 'password'])->assertRedirect(route('crm.dashboard'));
+        $this->get('/crm')->assertOk();
+        $this->get('/admin/locations')->assertOk();
+
+        $this->post('/crm/logout');
+        $secret = app(TwoFactor::class)->generateSecret();
+        $user = $this->staff('finance', ['email' => 'otp2@example.test']);
+        $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => now()])->save();
+        $this->post('/crm/login', ['email' => 'otp2@example.test', 'password' => 'password'])->assertRedirect(route('crm.two-factor.challenge'));
+    }
+
     public function test_enrolled_user_must_pass_the_code_before_being_signed_in(): void
     {
         $secret = app(TwoFactor::class)->generateSecret();

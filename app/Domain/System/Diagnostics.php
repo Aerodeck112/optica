@@ -47,6 +47,8 @@ class Diagnostics
         $production = app()->environment('production');
         $add('app', 'debug', config('app.debug') && $production ? self::ERROR : (config('app.debug') ? self::WARNING : self::OK), config('app.debug') ? 'APP_DEBUG=true' : 'APP_DEBUG=false');
         $add('app', 'https', str_starts_with((string) config('app.url'), 'https://') ? self::OK : self::WARNING, (string) config('app.url'));
+        $twoFactor = (bool) config('optica.security.two_factor_enforced');
+        $add('app', 'two_factor', $twoFactor ? self::OK : self::WARNING, 'TWO_FACTOR_ENFORCED='.($twoFactor ? 'true' : 'false'));
         $pending = $this->pendingMigrations();
         $add('app', 'migrations', $pending ? self::ERROR : self::OK, $pending ? implode(', ', array_slice($pending, 0, 3)) : '');
         $add('app', 'maintenance', $this->kit->inMaintenance() ? self::WARNING : self::OK);

@@ -121,7 +121,7 @@ Starea detaliată pe module este în PROGRESS.md.
 
 | ID | Status | Observații |
 |---|---|---|
-| SEC-01 | 🟡 | Login cu limitare a încercărilor și mesaj generic, 2FA TOTP obligatoriu pentru superadmin / admin operațional / manager / financiar, resetare parolă cu token expirabil, blocarea imediată a conturilor dezactivate. Teste `LoginTest`. Expirarea sesiunilor inactive și revocarea sesiunilor din admin sunt ⬜. |
+| SEC-01 | 🟡 | Login cu limitare a încercărilor și mesaj generic, 2FA TOTP pentru superadmin / admin operațional / manager / financiar (implementat; **obligativitatea este dezactivată la moment**, `TWO_FACTOR_ENFORCED=false`, D-028), resetare parolă cu token expirabil, blocarea imediată a conturilor dezactivate. Teste `LoginTest`. Expirarea sesiunilor inactive și revocarea sesiunilor din admin sunt ⬜. |
 | SEC-02 | 🟡 | CSRF, escaping și interogări parametrizate active; documentele private sunt în afara directorului public, verificate după conținut, descărcate doar prin controller autorizat. Antetele de securitate globale (CSP, HSTS) se configurează la instalare. |
 | SEC-03 | 🟡 | Imaginile încărcate sunt re-encodate (metadate eliminate) și nu se pot executa. Jurnalele nu conțin parole. |
 | SEC-04 | ✅ | Nu există analytics sau pixeli în CRM și nici pe site; nu se trimit evenimente către terți. |

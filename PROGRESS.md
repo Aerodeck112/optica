@@ -17,7 +17,7 @@ Statusurile urmează LIV-01: **implementat și testat**, **neconfigurat** (neces
 | Traduceri personalizate | draft → publicare, istoric, reset, protecția variabilelor, persistență peste fișierele standard | `TranslationOverridesTest` (5) |
 | Cron | heartbeat, expirarea rezervărilor, procesarea cozii în loturi | `php artisan schedule:list` |
 | Date reale de pornire | 8 locații (adrese, telefoane, programul magazinelor RO/HU), 12 servicii RO/HU, telefoanele de programare, cifrele confirmate; idempotent, nu suprascrie editările | `CatalogAdminTest::test_site_content_seeder_is_idempotent_and_keeps_edits` |
-| Autentificare | login cu limitare și mesaj generic, 2FA TOTP (obligatoriu pentru rolurile privilegiate), resetare parolă, dezactivare cu efect imediat, jurnal de securitate | `LoginTest` (8) |
+| Autentificare | login cu limitare și mesaj generic, 2FA TOTP (implementat; obligativitatea este dezactivată la moment, D-028), resetare parolă, dezactivare cu efect imediat, jurnal de securitate | `LoginTest` (8) |
 | Limba angajatului | RO/HU per cont, comutator care păstrează pagina, filtrele și datele nesalvate din formular | `StaffLocaleTest` (3) + verificare în browser |
 | Layout CRM | navigare după permisiuni, responsive (390/768/1440 px fără derulare orizontală), focus vizibil, legătură „sari la conținut”, mișcare redusă respectată | capturi la 3 lățimi |
 | Admin → Locații | listă cu căutare, editare RO/HU alăturate, contact, coordonate, programul magazinului, vizibilitate, programare online, mod de confirmare, ciornă/publicare, ștergere protejată, restaurare | `CatalogAdminTest` |
@@ -72,7 +72,7 @@ Statusurile urmează LIV-01: **implementat și testat**, **neconfigurat** (neces
 
 | Instalare de test | neindexată, marcată ca test pe site și în CRM, mesaje doar către adresele de test, date demonstrative fără conturi de acces | `TestSiteTest` (3), `MessagingTest::test_a_test_installation_only_messages_the_listed_test_recipients` |
 
-Total: **218 teste, toate trec** (`php artisan test`).
+Total: **219 teste, toate trec** (`php artisan test`).
 
 ## Neconfigurat (necesită date externe)
 - Conturile reale de email (SMTP), SMS (Twilio sau alt furnizor, după audit) și WhatsApp Business (Meta), plus aprobarea șabloanelor WhatsApp (COM-01, WAP-01). Până atunci, canalele apar „neconfigurate” și nu se trimite nimic.

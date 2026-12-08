@@ -20,6 +20,7 @@ return [
             'version' => ['label' => 'Versiune, PHP, bază de date'],
             'debug' => ['label' => 'Modul de depanare', 'fix' => 'Setați APP_DEBUG=false în .env: în producție, erorile nu trebuie să afișeze detalii tehnice.'],
             'https' => ['label' => 'Adresă securizată (HTTPS)', 'fix' => 'Activați certificatul SSL în cPanel și setați APP_URL cu https://.'],
+            'two_factor' => ['label' => 'Verificare în doi pași (2FA)', 'fix' => 'Nu este obligatorie în acest moment (TWO_FACTOR_ENFORCED=false în .env). Setați TWO_FACTOR_ENFORCED=true înainte de a lucra cu datele reale ale pacienților.'],
             'migrations' => ['label' => 'Structura bazei de date', 'fix' => 'Există migrări neaplicate; aplicați ultima actualizare din Sistem → Actualizări.'],
             'maintenance' => ['label' => 'Mod mentenanță', 'fix' => 'Aplicația este în mentenanță. Dacă nu rulează o actualizare, folosiți /recovery.php.'],
             'install_token' => ['label' => 'Fișierul cu codul de instalare', 'fix' => 'Ștergeți storage/app/install-token.txt din File Manager.'],

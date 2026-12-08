@@ -20,6 +20,7 @@ return [
             'version' => ['label' => 'Verzió, PHP, adatbázis'],
             'debug' => ['label' => 'Hibakereső mód', 'fix' => 'Állítsa be az APP_DEBUG=false értéket a .env fájlban: éles környezetben a hibák nem mutathatnak technikai részleteket.'],
             'https' => ['label' => 'Biztonságos cím (HTTPS)', 'fix' => 'Kapcsolja be az SSL-tanúsítványt a cPanelben, és az APP_URL https:// címmel kezdődjön.'],
+            'two_factor' => ['label' => 'Kétlépcsős azonosítás (2FA)', 'fix' => 'Jelenleg nem kötelező (TWO_FACTOR_ENFORCED=false a .env fájlban). Állítsa TWO_FACTOR_ENFORCED=true értékre, mielőtt valódi betegadatokkal dolgozik.'],
             'migrations' => ['label' => 'Az adatbázis szerkezete', 'fix' => 'Vannak nem alkalmazott migrációk; telepítse a legutóbbi frissítést a Rendszer → Frissítések menüben.'],
             'maintenance' => ['label' => 'Karbantartási mód', 'fix' => 'Az alkalmazás karbantartási módban van. Ha nem fut frissítés, használja a /recovery.php oldalt.'],
             'install_token' => ['label' => 'A telepítési kódot tartalmazó fájl', 'fix' => 'Törölje a storage/app/install-token.txt fájlt a File Managerben.'],

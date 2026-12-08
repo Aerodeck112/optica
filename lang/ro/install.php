@@ -58,7 +58,7 @@ return [
         'done' => 'Structura și conținutul inițial au fost create.',
     ],
     'admin' => [
-        'intro' => 'Primul cont, cu rol de superadministrator. La prima autentificare se configurează autentificarea în doi pași.',
+        'intro' => 'Primul cont, cu rol de superadministrator. Verificarea în doi pași nu este obligatorie în acest moment; se poate cere ulterior (TWO_FACTOR_ENFORCED=true în .env).',
         'exists' => 'Există deja un superadministrator; acest pas este încheiat.',
         'name' => 'Nume',
         'email' => 'Email',

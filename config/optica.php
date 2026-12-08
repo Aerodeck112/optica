@@ -51,7 +51,9 @@ return [
     'security' => [
         // Roles that must use two-factor authentication (SEC-01).
         'two_factor_roles' => ['superadmin', 'operations_admin', 'location_manager', 'finance'],
-        'two_factor_enforced' => (bool) env('TWO_FACTOR_ENFORCED', true),
+        // Temporarily off by default (D-028). Set TWO_FACTOR_ENFORCED=true in .env to require it again;
+        // users who already enrolled keep being challenged either way.
+        'two_factor_enforced' => (bool) env('TWO_FACTOR_ENFORCED', false),
         'login_max_attempts' => 5,
         'login_decay_seconds' => 300,
     ],

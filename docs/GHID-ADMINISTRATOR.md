@@ -28,7 +28,7 @@ Principii pe care platforma le aplică și pe care trebuie să le păstrați:
 
 ### Autentificarea și 2FA
 1. Intrați la `https://domeniu/crm/login` cu contul creat în installer.
-2. **2FA este obligatoriu** pentru rolurile *Superadministrator*, *Administrator operațional*, *Manager locație* și *Financiar*. La prima autentificare scanați codul QR cu o aplicație de autentificare (de exemplu Google Authenticator) și introduceți codul din 6 cifre. Nu pierdeți telefonul: dacă se pierde, aveți nevoie de un alt superadministrator care să vă reseteze 2FA.
+2. **În acest moment, verificarea în doi pași (2FA) nu este obligatorie** (`TWO_FACTOR_ENFORCED=false` în `.env`): vă autentificați doar cu email și parolă, iar **Sistem → Diagnostic** afișează un avertisment. **Înainte de a lucra cu datele reale ale pacienților, activați-o**: adăugați în `.env` linia `TWO_FACTOR_ENFORCED=true`. De atunci 2FA este obligatorie pentru rolurile *Superadministrator*, *Administrator operațional*, *Manager locație* și *Financiar*: la prima autentificare scanați codul QR cu o aplicație de autentificare (de exemplu Google Authenticator) și introduceți codul din 6 cifre. Cine și-a configurat deja 2FA continuă să primească cererea de cod și cât timp opțiunea este dezactivată. Dacă se pierde telefonul, aveți nevoie de un alt superadministrator care să vă reseteze 2FA.
 3. După 5 încercări greșite de autentificare, contul este blocat temporar (5 minute).
 4. Pentru un angajat care și-a pierdut telefonul: **Administrare → Utilizatori → utilizatorul → Resetează 2FA** (se închid și sesiunile).
 
@@ -50,6 +50,7 @@ Principii pe care platforma le aplică și pe care trebuie să le păstrați:
 10. **Traduceri**: revizuiți textele RO/HU.
 11. **Sistem → Backup → Backup zilnic**, apoi **Diagnostic** (cron, backup, email).
 12. Informați personalul și predați-le **Ghidul de recepție**.
+13. **Înainte de datele reale:** activați 2FA (`TWO_FACTOR_ENFORCED=true`).
 
 ---
 

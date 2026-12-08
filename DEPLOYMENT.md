@@ -23,9 +23,9 @@ Ghid pentru instalarea pe găzduire cPanel, cron, backup și restaurare, actuali
 3. **Domeniul:** cPanel → *Domains* → domeniul (sau un subdomeniu de test) → *Document Root* = `/home/UTILIZATOR/optica/public`. Dacă document rootul nu se poate schimba, vezi secțiunea „Document root” de mai jos.
 4. **PHP:** cPanel → *MultiPHP Manager* → PHP 8.3 pentru domeniu; în *MultiPHP INI Editor* creșteți `upload_max_filesize` și `post_max_size` la 100M.
 5. **Instalatorul:** deschideți `https://domeniu/`. Prima cerere scrie un fișier `.env` cu o cheie nouă (`APP_KEY`) și vă trimite la `/install`. Codul de instalare se află în `storage/app/install-token.txt` (îl citiți din *File Manager*).
-6. **Pașii instalatorului:** verificarea serverului → baza de date (conexiunea, versiunea, drepturile; o bază cu alte tabele este refuzată) → crearea structurii, a rolurilor, a conținutului site-ului actual, a șabloanelor de mesaje RO/HU (fără date demonstrative) → administratorul (parolă de minimum 12 caractere cu litere mari, mici și cifre; 2FA se configurează la prima autentificare) → adresa site-ului, fusul orar, SMTP (opțional; butonul de verificare testează doar conectarea, fără a trimite mesaje) → finalizare.
+6. **Pașii instalatorului:** verificarea serverului → baza de date (conexiunea, versiunea, drepturile; o bază cu alte tabele este refuzată) → crearea structurii, a rolurilor, a conținutului site-ului actual, a șabloanelor de mesaje RO/HU (fără date demonstrative) → administratorul (parolă de minimum 12 caractere cu litere mari, mici și cifre; 2FA nu este obligatorie în acest moment, vezi `TWO_FACTOR_ENFORCED`) → adresa site-ului, fusul orar, SMTP (opțional; butonul de verificare testează doar conectarea, fără a trimite mesaje) → finalizare.
 7. **Finalizare:** instalatorul afișează linia de cron și **tokenul de recuperare** (o singură dată). Se scrie `storage/app/installed.lock`, codul de instalare se șterge, iar `/install` răspunde de acum cu 404.
-8. Adăugați linia de cron (mai jos), autentificați-vă la `/crm/login`, configurați 2FA, apoi **Sistem → Backup → Backup zilnic**.
+8. Adăugați linia de cron (mai jos), autentificați-vă la `/crm/login` (2FA se cere doar dacă `TWO_FACTOR_ENFORCED=true`), apoi **Sistem → Backup → Backup zilnic**.
 
 Verificat în acest mediu: pachetul de instalare a fost dezarhivat într-un director gol și instalat prin browser pe Apache și pe serverul PHP integrat, cu baza de date goală (vezi PROGRESS.md).
 
@@ -150,7 +150,7 @@ Instalatorul creează primul superadministrator. În dezvoltare (sau prin *Termi
 ```
 php artisan optica:create-admin admin@exemplu.ro "Nume Prenume" --locale=ro
 ```
-La prima autentificare, superadministratorul trebuie să activeze verificarea în doi pași.
+Verificarea în doi pași nu este obligatorie în acest moment (D-028). Pentru a o cere, adăugați în `.env` linia `TWO_FACTOR_ENFORCED=true`; superadministratorul o configurează apoi la prima autentificare.
 
 ## Resurse frontend
 CSS-ul și JS-ul se compilează **înainte** de împachetare (`npm ci && npm run build`) și se livrează în `public/build/`. Pe server nu se rulează Node.
@@ -166,6 +166,6 @@ Baza de date stochează UTC (`APP_TIMEZONE` rămâne `UTC`). Ora clinicilor este
 | `BOOKING_PENDING_EXPIRY_HOURS` | 24 | cât blochează o cerere neconfirmată |
 | `BOOKING_DEFAULT_TRAVEL_MINUTES` | 30 | timpul de deplasare implicit între locații |
 | `CALENDAR_POLL_SECONDS` | 15 | reîmprospătarea calendarului CRM |
-| `TWO_FACTOR_ENFORCED` | true | 2FA obligatoriu pentru rolurile privilegiate (nu se dezactivează în producție) |
+| `TWO_FACTOR_ENFORCED` | false | 2FA obligatoriu pentru rolurile privilegiate. **Dezactivat la moment (D-028); setați `true` înainte de datele reale ale pacienților.** Cine și-a configurat deja 2FA continuă să primească cererea de cod |
 | `BACKUP_KEEP` | 7 | câte backupuri regulate se păstrează |
 | `UPDATE_PUBLIC_KEYS` | — | chei publice suplimentare pentru pachetele de actualizare |

@@ -58,7 +58,7 @@ return [
         'done' => 'A szerkezet és a kezdeti tartalom létrejött.',
     ],
     'admin' => [
-        'intro' => 'Az első fiók, szuperadminisztrátori szerepkörrel. Az első bejelentkezéskor be kell állítani a kétlépcsős azonosítást.',
+        'intro' => 'Az első fiók, szuperadminisztrátori szerepkörrel. A kétlépcsős azonosítás jelenleg nem kötelező; később előírható (TWO_FACTOR_ENFORCED=true a .env fájlban).',
         'exists' => 'Már van szuperadminisztrátor; ez a lépés befejeződött.',
         'name' => 'Név',
         'email' => 'E-mail',

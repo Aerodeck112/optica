@@ -2,9 +2,13 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Versiunile urmează SemVer.
 
-## [Nepublicat]
+## [0.6.0-rc2] – 2026-12-08
 ### Adăugat
 - Ghid pentru administratorul platformei (`docs/GHID-ADMINISTRATOR.md`) și ghid pentru personalul de la recepție (`docs/GHID-RECEPTIE.md`).
+- Diagnostic: avertisment cât timp verificarea în doi pași nu este obligatorie.
+
+### Modificat
+- Verificarea în doi pași (2FA) nu mai este obligatorie în mod implicit (`TWO_FACTOR_ENFORCED=false`, vezi D-028). Cine și-a configurat deja 2FA continuă să o folosească. Se reactivează cu `TWO_FACTOR_ENFORCED=true` în `.env`.
 
 ## [0.6.0-rc1] – 2026-10-19
 ### Adăugat
