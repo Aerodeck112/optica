@@ -2,6 +2,7 @@
 
 namespace App\Modules\Loyalty\Services;
 
+use App\Filament\Resources\VoucherOrders\VoucherOrderResource;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Catalog\Models\Package;
 use App\Modules\Cms\Models\LegalDocument;
@@ -11,10 +12,12 @@ use App\Modules\Finance\Services\Payments\PaymentException;
 use App\Modules\Finance\Services\Payments\PaymentGatewayFactory;
 use App\Modules\Loyalty\Models\VoucherOrder;
 use App\Modules\Notifications\Services\Notifier;
+use App\Modules\Notifications\Services\StaffAlerts;
 use App\Support\Locales;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Vânzarea online a voucherelor cadou: comandă → plată la procesator → voucher emis automat la confirmarea plății.
@@ -38,6 +41,7 @@ class VoucherOrderService
         private readonly Notifier $notifier,
         private readonly SettingsRepository $settings,
         private readonly AuditLogger $audit,
+        private readonly StaffAlerts $alerts,
     ) {}
 
     public function onlineAvailable(): bool
@@ -153,6 +157,36 @@ class VoucherOrderService
         return $order;
     }
 
+    /**
+     * Emitere din panou după ce plata a fost verificată de echipă în contul Stripe (de ex. confirmarea automată a eșuat).
+     * Plata se marchează încasată cu motivul consemnat în jurnalul de audit.
+     */
+    public function fulfilManually(VoucherOrder $order, string $reason, ?int $userId): VoucherOrder
+    {
+        $payment = $order->payment ?? throw new RuntimeException('Comanda nu are o plată asociată.');
+        if ($order->voucher_id) {
+            throw new RuntimeException('Voucherul a fost deja emis pentru această comandă.');
+        }
+        DB::transaction(function () use ($payment, $reason) {
+            $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'succeeded') {
+                $locked->forceFill(['status' => 'succeeded', 'succeeded_at' => now(), 'note' => trim($locked->note.' · Confirmată manual: '.$reason, ' ·')])->save();
+            }
+        });
+        $this->audit->log('payment.confirmed_manually', $payment, ['reason' => $reason, 'voucher_order' => $order->uuid, 'by' => $userId]);
+
+        return $this->fulfil($payment->fresh()) ?? $order->fresh();
+    }
+
+    /** Retrimite cumpărătorului e-mailul cu voucherul (de ex. dacă nu l-a primit). */
+    public function resendToBuyer(VoucherOrder $order): void
+    {
+        if (! $order->voucher_id) {
+            throw new RuntimeException('Voucherul nu este încă emis.');
+        }
+        $this->notifier->sendToAddress('email', $order->buyer_email, 'voucher.purchased', ['voucher_order' => $order->load('voucher.package')], 'service', 'voucher-order:'.$order->uuid.':resend:'.now()->timestamp, $order->locale);
+    }
+
     public function downloadUrl(VoucherOrder $order): string
     {
         return URL::signedRoute(($order->locale ?: Locales::DEFAULT).'.voucher.order.download', ['order' => $order->uuid]);
@@ -168,12 +202,16 @@ class VoucherOrderService
 
     private function notify(VoucherOrder $order): void
     {
+        $this->alerts->send('vouchers.manage', 'Voucher vândut online: '.$order->voucher?->code,
+            $this->label($order).' · '.money($order->amount_minor)."\n".$order->buyer_name.' ('.$order->buyer_email.')',
+            VoucherOrderResource::getUrl('index', panel: 'admin'), 'heroicon-o-gift', 'success');
+
         try {
             $this->notifier->sendToAddress('email', $order->buyer_email, 'voucher.purchased', ['voucher_order' => $order], 'service', 'voucher-order:'.$order->uuid, $order->locale);
             $staff = $this->settings->filled('contact.notifications_staff');
             if ($staff) {
                 $this->notifier->sendRaw('email', $staff, 'Voucher vândut online: '.$this->label($order).' — '.money($order->amount_minor),
-                    "Cod: **{$order->voucher?->code}**\n\nCumpărător: {$order->buyer_name} ({$order->buyer_email})\n\nVoucherul apare în panou la Fidelizare → Vouchere cadou.",
+                    "Cod: **{$order->voucher?->code}**\n\nCumpărător: {$order->buyer_name} ({$order->buyer_email})\n\nComanda apare în panou la Fidelizare → Comenzi vouchere online.",
                     'service', null, 'voucher-order-staff:'.$order->uuid);
             }
         } catch (\Throwable $e) {

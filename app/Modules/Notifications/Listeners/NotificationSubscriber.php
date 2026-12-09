@@ -2,6 +2,8 @@
 
 namespace App\Modules\Notifications\Listeners;
 
+use App\Filament\Resources\Bookings\BookingResource;
+use App\Filament\Resources\Leads\LeadResource;
 use App\Modules\Booking\Events\BookingCancelled;
 use App\Modules\Booking\Events\BookingConfirmed;
 use App\Modules\Booking\Events\BookingCreated;
@@ -11,6 +13,8 @@ use App\Modules\Core\Settings\SettingsRepository;
 use App\Modules\Crm\Events\LeadCreated;
 use App\Modules\Notifications\Services\Notifier;
 use App\Modules\Notifications\Services\ReminderScheduler;
+use App\Modules\Notifications\Services\StaffAlerts;
+use App\Support\LocalTime;
 use Illuminate\Events\Dispatcher;
 
 /**
@@ -22,11 +26,24 @@ class NotificationSubscriber
         private readonly Notifier $notifier,
         private readonly ReminderScheduler $reminders,
         private readonly SettingsRepository $settings,
+        private readonly StaffAlerts $alerts,
     ) {}
 
     public function onCreated(BookingCreated $event): void
     {
         $booking = $event->booking->loadMissing(['customer', 'package']);
+        // alerta din panou pleacă prima: un e-mail eșuat către client nu trebuie să o oprească
+        if ($booking->source !== 'reception') {
+            $this->alerts->send('bookings.view',
+                ($booking->status === 'request' ? 'Cerere nouă de rezervare ' : 'Rezervare nouă ').$booking->code,
+                implode("\n", array_filter([
+                    $booking->contact_name.' · '.$booking->participants.' participanți',
+                    $booking->package?->getTranslation('name', 'ro'),
+                    $booking->starts_at ? LocalTime::toLocal($booking->starts_at)->format('d.m.Y H:i') : null,
+                ])),
+                BookingResource::getUrl('view', ['record' => $booking], panel: 'admin'),
+                'heroicon-o-calendar-days', $booking->status === 'request' ? 'warning' : 'success');
+        }
         $template = match ($booking->status) {
             'request' => 'booking.request_received',
             'confirmed' => 'booking.confirmed',
@@ -89,6 +106,8 @@ class NotificationSubscriber
     public function onLeadCreated(LeadCreated $event): void
     {
         $lead = $event->lead->loadMissing('customer');
+        $this->alerts->send('leads.manage', 'Cerere nouă de ofertă '.$lead->reference, $lead->contact_name,
+            LeadResource::getUrl('view', ['record' => $lead], panel: 'admin'), 'heroicon-o-inbox-arrow-down', 'warning');
         if ($lead->customer) {
             $this->notifier->sendToCustomer($lead->customer, 'lead.received', 'email', ['lead' => $lead], 'service', "lead:{$lead->id}:received");
         }

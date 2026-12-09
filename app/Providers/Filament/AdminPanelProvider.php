@@ -64,6 +64,9 @@ class AdminPanelProvider extends PanelProvider
                 : '')
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()
+            // clopoțelul cu alerte: rezervări și cereri noi, vouchere vândute, plăți primite
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('30s')
             ->unsavedChangesAlerts()
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->navigationGroups([

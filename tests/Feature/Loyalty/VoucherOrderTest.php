@@ -2,16 +2,23 @@
 
 namespace Tests\Feature\Loyalty;
 
+use App\Filament\Resources\VoucherOrders\Pages\ListVoucherOrders;
+use App\Models\User;
 use App\Modules\Catalog\Models\Package;
 use App\Modules\Core\Models\Integration;
 use App\Modules\Finance\Models\Payment;
+use App\Modules\Finance\Services\Payments\PaymentService;
 use App\Modules\Loyalty\Models\Voucher;
 use App\Modules\Loyalty\Models\VoucherOrder;
 use App\Modules\Notifications\Models\MessageLog;
 use Database\Seeders\BaseDataSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class VoucherOrderTest extends TestCase
@@ -93,5 +100,78 @@ class VoucherOrderTest extends TestCase
         $this->get(lroute('voucher.order.create'))->assertOk()->assertSee('Plata online pentru vouchere va fi disponibilă în curând');
         $this->order()->assertSessionHasErrors('product');
         $this->assertSame(0, VoucherOrder::query()->count());
+    }
+
+    private function staff(string $role): User
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $user = User::factory()->create(['is_active' => true]);
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private array $stripeSession = [];
+
+    private function stripeSays(string $paymentStatus, string $status = 'complete'): void
+    {
+        if ($this->stripeSession === []) {
+            Http::fake(['api.stripe.com/v1/checkout/sessions/*' => fn () => Http::response($this->stripeSession)]);
+        }
+        $this->stripeSession = ['id' => 'cs_test_v1', 'payment_status' => $paymentStatus, 'status' => $status,
+            'amount_total' => 22000, 'currency' => 'ron', 'payment_intent' => 'pi_test_v1'];
+    }
+
+    public function test_without_the_stripe_webhook_the_voucher_is_issued_when_the_buyer_returns_and_the_team_is_alerted_in_the_panel(): void
+    {
+        $this->enableStripe();
+        $manager = $this->staff('manager');
+        $this->order();
+        $order = VoucherOrder::query()->sole();
+        $this->stripeSays('paid');
+
+        $this->get(URL::signedRoute('ro.voucher.order.show', ['order' => $order->uuid, 'paid' => 1]))->assertOk();
+
+        $voucher = Voucher::query()->sole();
+        $this->assertSame($voucher->id, $order->fresh()->voucher_id);
+        $this->assertSame('succeeded', $order->payment->fresh()->status);
+        $alerts = $manager->notifications()->get()->pluck('data.title');
+        $this->assertContains('Voucher vândut online: '.$voucher->code, $alerts);
+        $this->assertContains('Plată confirmată prin verificare directă la Stripe', $alerts);
+    }
+
+    public function test_the_scheduled_check_issues_vouchers_for_paid_orders_and_leaves_unpaid_ones(): void
+    {
+        $this->enableStripe();
+        $this->order();
+        $this->travel(5)->minutes();
+        $this->stripeSays('unpaid', 'open');
+
+        $this->assertSame(0, app(PaymentService::class)->reconcilePending());
+        $this->assertSame(0, Voucher::query()->count());
+
+        $this->stripeSays('paid');
+        $this->assertSame(1, app(PaymentService::class)->reconcilePending());
+        $this->assertSame(1, Voucher::query()->count());
+    }
+
+    public function test_the_panel_lists_online_orders_and_can_check_the_payment_or_issue_the_voucher_manually(): void
+    {
+        $this->enableStripe();
+        $this->order();
+        $this->order('vr');
+        [$first, $second] = VoucherOrder::query()->orderBy('id')->get()->all();
+        Filament::setCurrentPanel('admin');
+        $page = Livewire::actingAs($this->staff('manager'))->test(ListVoucherOrders::class)
+            ->assertCanSeeTableRecords([$first, $second])->assertSee('Așteaptă plata');
+
+        $this->stripeSays('paid');
+        $page->callAction(TestAction::make('check_payment')->table($first))->assertNotified();
+        $this->assertNotNull($first->fresh()->voucher_id);
+
+        $page->callAction(TestAction::make('issue_manually')->table($second), ['reason' => 'plată văzută în Stripe']);
+        $this->assertNotNull($second->fresh()->voucher_id);
+        $this->assertSame('succeeded', $second->payment->fresh()->status);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'payment.confirmed_manually']);
     }
 }

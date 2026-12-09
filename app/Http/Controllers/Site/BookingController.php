@@ -17,6 +17,7 @@ use App\Modules\Core\Models\Integration;
 use App\Modules\Core\Models\OpeningHour;
 use App\Modules\Core\Models\ScheduleException;
 use App\Modules\Core\Settings\SettingsRepository;
+use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Services\Payments\PaymentException;
 use App\Modules\Finance\Services\Payments\PaymentService;
 use App\Support\Locales;
@@ -166,6 +167,17 @@ class BookingController extends Controller
         $booking = Booking::query()->where('code', $code)->with(['package', 'items'])->first();
         abort_unless($booking && hash_equals((string) $booking->manage_token_hash, hash('sha256', (string) $request->query('t'))), 404);
 
+        if ($request->boolean('paid')) {
+            // întoarcerea de la plată: dacă webhook-ul Stripe întârzie sau lipsește, verificăm direct
+            foreach (Payment::query()->where('booking_id', $booking->id)->where('method', 'online')->where('status', 'pending')->get() as $payment) {
+                try {
+                    $this->payments->reconcile($payment, 'întoarcerea clientului');
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+            $booking->refresh();
+        }
         $seo = Seo::make(__('site.booking.code').' '.$booking->code)->noindex();
 
         return response()->view('site.booking.confirmation', [

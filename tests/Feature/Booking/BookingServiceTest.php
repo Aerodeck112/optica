@@ -390,4 +390,19 @@ class BookingServiceTest extends TestCase
         $this->assertSame(0, SlotHold::query()->count());
         $this->assertSame(1, Booking::query()->count());
     }
+
+    public function test_a_booking_from_the_site_alerts_the_reception_in_the_panel_but_one_made_at_reception_does_not(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $reception = User::factory()->create(['is_active' => true]);
+        $reception->assignRole('reception');
+
+        $booking = app(BookingService::class)->create($this->data())['booking'];
+        $alert = $reception->notifications()->sole();
+        $this->assertStringContainsString($booking->code, $alert->data['title']);
+        $this->assertStringContainsString(BookingResource::getUrl('view', ['record' => $booking], panel: 'admin'), json_encode($alert->data, JSON_UNESCAPED_SLASHES));
+
+        app(BookingService::class)->create($this->data(['source' => 'reception', 'startsAt' => LocalTime::fromLocal('2026-10-22', '18:00')]));
+        $this->assertSame(1, $reception->notifications()->count());
+    }
 }

@@ -19,6 +19,8 @@ use App\Modules\Cms\Models\LegalDocument;
 use App\Modules\Core\Settings\SettingsRepository;
 use App\Modules\Crm\Services\ConsentService;
 use App\Modules\Crm\Services\CustomerResolver;
+use App\Modules\Finance\Models\Payment;
+use App\Modules\Finance\Services\Payments\PaymentService;
 use App\Modules\Marketing\Models\PromoCode;
 use App\Modules\Marketing\Services\PromoCodeService;
 use Carbon\CarbonImmutable;
@@ -537,6 +539,14 @@ class BookingService
             ->orderBy('id')
             ->chunkById(100, function ($bookings) use (&$count) {
                 foreach ($bookings as $booking) {
+                    // dacă webhook-ul Stripe nu a ajuns, plata se verifică direct înainte ca rezervarea să expire
+                    foreach (Payment::query()->where('booking_id', $booking->id)->where('method', 'online')->where('status', 'pending')->get() as $payment) {
+                        try {
+                            app(PaymentService::class)->reconcile($payment);
+                        } catch (\Throwable $e) {
+                            report($e);
+                        }
+                    }
                     $updated = DB::transaction(function () use ($booking) {
                         $fresh = Booking::query()->lockForUpdate()->find($booking->id);
                         if ($fresh->status !== 'pending' || ! $fresh->expires_at?->isPast() || in_array($fresh->payment_status, ['deposit_paid', 'paid', 'partially_paid'], true)) {

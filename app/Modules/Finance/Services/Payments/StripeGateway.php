@@ -101,6 +101,29 @@ class StripeGateway implements PaymentGateway
         ]];
     }
 
+    public function checkoutStatus(Payment $payment): array
+    {
+        if (! $payment->provider_reference) {
+            throw new \RuntimeException('Plata nu are o sesiune Stripe asociată.');
+        }
+        $response = Http::withToken((string) ($this->credentials['secret_key'] ?? ''))->timeout(20)->get(self::API.'/checkout/sessions/'.rawurlencode($payment->provider_reference));
+        if (! $response->successful()) {
+            throw new \RuntimeException('Stripe nu a răspuns la verificarea plății (HTTP '.$response->status().'): '.mb_substr((string) ($response->json('error.message') ?? $response->body()), 0, 300));
+        }
+        $status = match (true) {
+            $response->json('payment_status') === 'paid' => 'succeeded',
+            $response->json('status') === 'expired' => 'expired',
+            default => 'pending',
+        };
+
+        return [
+            'status' => $status,
+            'amount_minor' => $response->json('amount_total') !== null ? (int) $response->json('amount_total') : null,
+            'currency' => $response->json('currency'),
+            'payment_intent' => is_string($response->json('payment_intent')) ? $response->json('payment_intent') : null,
+        ];
+    }
+
     public function refund(Payment $payment, int $amountMinor, string $idempotencyKey): array
     {
         $intent = $payment->provider_data['payment_intent'] ?? null;

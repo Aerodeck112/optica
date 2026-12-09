@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreVoucherOrderRequest;
 use App\Modules\Cms\Seo\Seo;
 use App\Modules\Finance\Services\Payments\PaymentException;
+use App\Modules\Finance\Services\Payments\PaymentService;
 use App\Modules\Loyalty\Models\VoucherOrder;
 use App\Modules\Loyalty\Services\VoucherOrderService;
 use App\Support\Locales;
@@ -46,8 +47,18 @@ class VoucherOrderController extends Controller
         return redirect()->away($order->payment->checkout_url);
     }
 
-    public function show(Request $request, VoucherOrder $order)
+    public function show(Request $request, VoucherOrder $order, PaymentService $payments)
     {
+        // clientul tocmai s-a întors de la plată: dacă webhook-ul Stripe întârzie sau lipsește, verificăm direct
+        if (! $order->voucher_id && $order->payment && $order->payment->status === 'pending') {
+            try {
+                $payments->reconcile($order->payment, 'întoarcerea clientului');
+                $order->refresh();
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return response()->view('site.vouchers.order-status', [
             'order' => $order->load(['voucher', 'payment']),
             'label' => $this->orders->label($order),

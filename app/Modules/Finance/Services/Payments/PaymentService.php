@@ -2,6 +2,7 @@
 
 namespace App\Modules\Finance\Services\Payments;
 
+use App\Filament\Resources\Bookings\BookingResource;
 use App\Models\User;
 use App\Modules\Audit\AuditLogger;
 use App\Modules\Booking\Models\Booking;
@@ -9,6 +10,8 @@ use App\Modules\Booking\Services\BookingService;
 use App\Modules\Finance\Models\Payment;
 use App\Modules\Loyalty\Services\LoyaltyService;
 use App\Modules\Loyalty\Services\VoucherOrderService;
+use App\Modules\Notifications\Services\StaffAlerts;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -173,13 +176,70 @@ class PaymentService
         });
 
         if ($applied && $payment->booking_id) {
-            $this->afterPaymentChange($payment->booking()->first());
+            $booking = $payment->booking()->first();
+            $this->afterPaymentChange($booking);
+            if ($booking) {
+                app(StaffAlerts::class)->send('bookings.view', 'Plată online primită: '.$booking->code, Money::format($payment->amount_minor).' · '.$booking->contact_name,
+                    BookingResource::getUrl('view', ['record' => $booking], panel: 'admin'), 'heroicon-o-banknotes', 'success');
+            }
         }
         if ($applied && $payment->purpose === 'voucher_sale') {
             app(VoucherOrderService::class)->fulfil($payment->fresh());
         }
 
         return $applied;
+    }
+
+    /**
+     * Verifică plata direct la procesator. Rezerva pentru webhook: dacă Stripe spune „plătit”, plata se confirmă
+     * (cu aceleași verificări de sumă), iar voucherul / rezervarea primesc efectele obișnuite.
+     *
+     * @return string succeeded | pending | expired | skipped
+     */
+    public function reconcile(Payment $payment, string $source = 'automat'): string
+    {
+        if ($payment->method !== 'online' || ! $payment->provider_reference || ! in_array($payment->status, ['pending', 'cancelled', 'failed'], true)) {
+            return $payment->status === 'succeeded' ? 'succeeded' : 'skipped';
+        }
+        $gateway = $this->gateways->byName((string) $payment->provider);
+        if (! $gateway) {
+            return 'skipped';
+        }
+
+        $state = $gateway->checkoutStatus($payment);
+        if ($state['status'] === 'succeeded') {
+            if ($this->markSucceeded($payment, $state['amount_minor'], $state['currency'], array_filter(['payment_intent' => $state['payment_intent']]))) {
+                $this->audit->log('payment.reconciled', $payment, ['source' => $source]);
+                app(StaffAlerts::class)->send('finance.view', 'Plată confirmată prin verificare directă la Stripe',
+                    'Confirmarea automată de la Stripe (webhook) nu a ajuns pentru plata de '.Money::format($payment->amount_minor).'. Verifică Configurare → Integrări → Plăți online.',
+                    null, 'heroicon-o-exclamation-triangle', 'warning');
+            }
+
+            return 'succeeded';
+        }
+        if ($state['status'] === 'expired') {
+            $this->markClosed($payment, 'cancelled');
+        }
+
+        return $state['status'];
+    }
+
+    /** Plățile online încă deschise din ultimele zile, verificate direct la procesator. */
+    public function reconcilePending(): int
+    {
+        $confirmed = 0;
+        Payment::query()->where('method', 'online')->where('status', 'pending')->whereNotNull('provider_reference')
+            ->whereBetween('created_at', [now()->subDays(3), now()->subMinutes(2)])
+            ->orderBy('id')->limit(50)->get()
+            ->each(function (Payment $payment) use (&$confirmed) {
+                try {
+                    $confirmed += $this->reconcile($payment) === 'succeeded' ? 1 : 0;
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            });
+
+        return $confirmed;
     }
 
     public function markClosed(Payment $payment, string $status): void

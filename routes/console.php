@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Booking\Services\BookingService;
+use App\Modules\Finance\Services\Payments\PaymentService;
 use App\Modules\Notifications\Services\ScheduledDispatcher;
 use Illuminate\Support\Facades\Schedule;
 
@@ -15,6 +16,8 @@ Schedule::command('queue:work --stop-when-empty --max-time='.config('aw.queue.wo
     ->withoutOverlapping(5)
     ->name('queue-worker');
 
+// rezerva pentru webhook-ul Stripe: plățile deschise se verifică direct la procesator
+Schedule::call(fn () => app(PaymentService::class)->reconcilePending())->everyFiveMinutes()->name('payments-reconcile')->withoutOverlapping();
 Schedule::call(fn () => app(BookingService::class)->expireDue())->everyMinute()->name('bookings-expire')->withoutOverlapping();
 Schedule::call(fn () => app(ScheduledDispatcher::class)->run())->everyMinute()->name('notifications-dispatch')->withoutOverlapping();
 
