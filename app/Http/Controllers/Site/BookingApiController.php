@@ -9,6 +9,7 @@ use App\Modules\Booking\Services\BookingException;
 use App\Modules\Booking\Services\BookingService;
 use App\Modules\Booking\Services\PricingService;
 use App\Modules\Catalog\Models\Package;
+use App\Modules\Loyalty\Services\BookingVoucherService;
 use App\Modules\Marketing\Services\PromoCodeService;
 use App\Support\LocalTime;
 use App\Support\Money;
@@ -27,6 +28,7 @@ class BookingApiController extends Controller
         private readonly PricingService $pricing,
         private readonly BookingService $bookings,
         private readonly PromoCodeService $promos,
+        private readonly BookingVoucherService $voucherCodes,
     ) {}
 
     public function slots(Request $request): JsonResponse
@@ -77,7 +79,15 @@ class BookingApiController extends Controller
         $locale = app()->getLocale();
         $promoError = null;
         $promoNote = null;
-        if (filled($data['promo_code'] ?? null)) {
+        $voucher = null;
+        if (filled($data['promo_code'] ?? null) && ($found = $this->voucherCodes->find($data['promo_code']))) {
+            try {
+                $voucher = $this->voucherCodes->evaluate($found, $package, $startsAt, $participants, $quote);
+                $promoNote = $voucher['amount_minor'] < (int) $quote->dueMinor() ? __('site.voucher_code.rest_note') : null;
+            } catch (BookingException $e) {
+                $promoError = $e->getMessage();
+            }
+        } elseif (filled($data['promo_code'] ?? null)) {
             try {
                 $evaluated = $this->promos->evaluate($data['promo_code'], $package, $startsAt, $participants, $quote);
                 $quote = $quote->withDiscount($evaluated['discount_minor'], $this->promos->label($evaluated['promo'], $evaluated['discount_minor']));
@@ -95,11 +105,13 @@ class BookingApiController extends Controller
             'slot_minutes' => $package->slot_minutes ? ($package->slot_minutes + $quote->extraMinutes).' min' : null,
             'play_minutes' => $package->play_minutes ? $package->play_minutes.' min' : null,
             'lines' => $quote->priced ? $lines : [],
-            'discount' => $quote->discountMinor > 0 ? ['label' => $quote->discountLabel, 'amount' => '−'.Money::format($quote->discountMinor)] : null,
+            'discount' => $voucher
+                ? ['label' => $voucher['label'], 'amount' => '−'.Money::format($voucher['amount_minor'])]
+                : ($quote->discountMinor > 0 ? ['label' => $quote->discountLabel, 'amount' => '−'.Money::format($quote->discountMinor)] : null),
             'promo_error' => $promoError,
             'promo_note' => $promoNote,
-            'total' => $quote->priced ? Money::format($quote->dueMinor()) : null,
-            'deposit' => $quote->priced && $quote->depositMinor ? Money::format($quote->depositMinor) : null,
+            'total' => $quote->priced ? Money::format(max(0, (int) $quote->dueMinor() - (int) ($voucher['amount_minor'] ?? 0))) : null,
+            'deposit' => $quote->priced && $quote->depositMinor && ! $voucher ? Money::format($quote->depositMinor) : null,
             'note' => $package->supportsInstantBooking() ? null : __('site.booking.request_mode'),
         ]);
     }

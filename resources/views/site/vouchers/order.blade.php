@@ -31,7 +31,10 @@
                             @foreach ($products as $key => $product)
                                 <label class="choice">
                                     <input type="radio" name="product" value="{{ $key }}" @checked($selected === $key) required>
-                                    <span class="choice__title">{{ __('site.voucher_order.products.'.$key.'.label') }} — {{ money($product['price_minor']) }}</span>
+                                    <span class="choice__title">{{ __('site.voucher_order.products.'.$key.'.label') }} — @if ($product['old_price_minor'])<del class="choice__old-price">{{ money($product['old_price_minor']) }}</del> @endif{{ money($product['price_minor']) }}</span>
+                                    @if ($product['old_price_minor'])
+                                        <span class="choice__offer">{{ __('site.voucher_order.offer', ['date' => $product['offer_until']]) }}</span>
+                                    @endif
                                     <span class="choice__meta">{{ __('site.voucher_order.products.'.$key.'.text') }}. {{ __('site.voucher_order.includes') }}</span>
                                 </label>
                             @endforeach

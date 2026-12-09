@@ -21,6 +21,9 @@ use App\Modules\Crm\Services\ConsentService;
 use App\Modules\Crm\Services\CustomerResolver;
 use App\Modules\Finance\Models\Payment;
 use App\Modules\Finance\Services\Payments\PaymentService;
+use App\Modules\Loyalty\Models\Voucher;
+use App\Modules\Loyalty\Services\BookingVoucherService;
+use App\Modules\Loyalty\Services\LoyaltyException;
 use App\Modules\Marketing\Models\PromoCode;
 use App\Modules\Marketing\Services\PromoCodeService;
 use Carbon\CarbonImmutable;
@@ -46,6 +49,7 @@ class BookingService
         private readonly ConsentService $consents,
         private readonly AuditLogger $audit,
         private readonly PromoCodeService $promos,
+        private readonly BookingVoucherService $voucherCodes,
     ) {}
 
     // ——————————————————————————— Blocare temporară ———————————————————————————
@@ -121,7 +125,10 @@ class BookingService
 
         $quote = $this->pricing->quote($package, $data->startsAt, $data->participants, $data->addons);
         $promo = null;
-        if ($data->promoCode !== null && trim($data->promoCode) !== '') {
+        $voucher = null;
+        if ($data->promoCode !== null && trim($data->promoCode) !== '' && ($found = $this->voucherCodes->find($data->promoCode))) {
+            $voucher = $this->voucherCodes->evaluate($found, $package, $data->startsAt, $data->participants, $quote);
+        } elseif ($data->promoCode !== null && trim($data->promoCode) !== '') {
             $evaluated = $this->promos->evaluate($data->promoCode, $package, $data->startsAt, $data->participants, $quote);
             $promo = $evaluated['promo'];
             $quote = $quote->withDiscount($evaluated['discount_minor'], $this->promos->label($promo, $evaluated['discount_minor']));
@@ -132,8 +139,11 @@ class BookingService
         $checkinToken = Str::random(32);
 
         $result = $instant
-            ? $this->createInstant($data, $quote, $manageToken, $checkinToken, $promo)
-            : $this->createRequest($data, $quote, $manageToken, $checkinToken, $promo);
+            ? $this->createInstant($data, $quote, $manageToken, $checkinToken, $promo, $voucher)
+            : $this->createRequest($data, $quote, $manageToken, $checkinToken, $promo, $voucher);
+        if ($voucher) {
+            app(PaymentService::class)->recalculate($result);
+        }
 
         $result = $result->fresh();
         BookingCreated::dispatch($result, $manageToken);
@@ -141,7 +151,8 @@ class BookingService
         return ['booking' => $result, 'manage_token' => $manageToken, 'checkin_token' => $checkinToken];
     }
 
-    private function createInstant(BookingData $data, Quote $quote, string $manageToken, string $checkinToken, ?PromoCode $promo = null): Booking
+    /** @param  array{voucher: Voucher, amount_minor: int, label: string}|null  $voucher */
+    private function createInstant(BookingData $data, Quote $quote, string $manageToken, string $checkinToken, ?PromoCode $promo = null, ?array $voucher = null): Booking
     {
         $package = $data->package;
         [$occupiedStart, $occupiedEnd] = $this->occupiedWindow($package, $data->startsAt, $quote->extraMinutes);
@@ -165,7 +176,7 @@ class BookingService
             : ($data->resourceId ? [Resource::query()->findOrFail($data->resourceId)] : $this->availability->eligibleResources($package, $data->isStaff()));
 
         foreach ($candidates as $resource) {
-            $booking = $this->locker->run($resource->conflictFamilyIds(), function () use ($data, $quote, $resource, $occupiedStart, $occupiedEnd, $exclusive, $hold, $manageToken, $checkinToken, $promo) {
+            $booking = $this->locker->run($resource->conflictFamilyIds(), function () use ($data, $quote, $resource, $occupiedStart, $occupiedEnd, $exclusive, $hold, $manageToken, $checkinToken, $promo, $voucher) {
                 if (! $data->isStaff() && $data->startsAt->lessThan(now())) {
                     return null;
                 }
@@ -173,8 +184,8 @@ class BookingService
                     return null;
                 }
 
-                [$status, $expiresAt] = $this->initialStatus($data, $quote);
-                $booking = $this->persistBooking($data, $quote, $status, $expiresAt, $manageToken, $checkinToken, $promo);
+                [$status, $expiresAt] = $this->initialStatus($data, $quote, (int) ($voucher['amount_minor'] ?? 0));
+                $booking = $this->persistBooking($data, $quote, $status, $expiresAt, $manageToken, $checkinToken, $promo, $voucher);
 
                 BookingResource::query()->create([
                     'booking_id' => $booking->id,
@@ -201,12 +212,14 @@ class BookingService
         throw $hold && $hold->expires_at->isPast() ? BookingException::holdExpired() : BookingException::slotUnavailable();
     }
 
-    private function createRequest(BookingData $data, Quote $quote, string $manageToken, string $checkinToken, ?PromoCode $promo = null): Booking
+    /** @param  array{voucher: Voucher, amount_minor: int, label: string}|null  $voucher */
+    private function createRequest(BookingData $data, Quote $quote, string $manageToken, string $checkinToken, ?PromoCode $promo = null, ?array $voucher = null): Booking
     {
-        return DB::transaction(fn () => $this->persistBooking($data, $quote, 'request', null, $manageToken, $checkinToken, $promo));
+        return DB::transaction(fn () => $this->persistBooking($data, $quote, 'request', null, $manageToken, $checkinToken, $promo, $voucher));
     }
 
-    private function persistBooking(BookingData $data, Quote $quote, string $status, ?CarbonImmutable $expiresAt, string $manageToken, string $checkinToken, ?PromoCode $promo = null): Booking
+    /** @param  array{voucher: Voucher, amount_minor: int, label: string}|null  $voucher */
+    private function persistBooking(BookingData $data, Quote $quote, string $status, ?CarbonImmutable $expiresAt, string $manageToken, string $checkinToken, ?PromoCode $promo = null, ?array $voucher = null): Booking
     {
         $package = $data->package;
         $customer = $this->customers->resolve([
@@ -222,7 +235,7 @@ class BookingService
         $booking = null;
         for ($attempt = 0; $attempt < 5 && $booking === null; $attempt++) {
             try {
-                $booking = DB::transaction(function () use ($data, $quote, $package, $customer, $status, $endsAt, $expiresAt, $manageToken, $checkinToken, $promo) {
+                $booking = DB::transaction(function () use ($data, $quote, $package, $customer, $status, $endsAt, $expiresAt, $manageToken, $checkinToken, $promo, $voucher) {
                     if ($promo) {
                         $this->promos->assertAvailable($promo, $customer->id);
                     }
@@ -265,6 +278,13 @@ class BookingService
                     ]);
                     if ($promo) {
                         $this->promos->record($promo, $booking, $quote->discountMinor);
+                    }
+                    if ($voucher) {
+                        try {
+                            $this->voucherCodes->apply($voucher['voucher'], $booking, $voucher['amount_minor']);
+                        } catch (LoyaltyException $e) {
+                            throw new BookingException('promo_code', $e->getMessage());
+                        }
                     }
 
                     return $booking;
@@ -480,7 +500,13 @@ class BookingService
             ])->save();
             $booking->occupancies()->update(['is_active' => false]);
             $this->recordEvent($booking, 'status_changed', $from, 'cancelled', $actorType, $actorId, ['reason' => $reason]);
+            if ($this->voucherCodes->release($booking, $reason) > 0) {
+                $this->recordEvent($booking, 'voucher_released', null, null, $actorType, $actorId);
+            }
         });
+        if ($booking->payments()->where('method', 'voucher')->exists()) {
+            app(PaymentService::class)->recalculate($booking);
+        }
 
         $this->audit->log('booking.cancelled', $booking, ['from' => $from, 'reason' => $reason]);
         BookingCancelled::dispatch($booking->fresh(), $notify);
@@ -643,13 +669,17 @@ class BookingService
         return $this->settings->bool('booking.online_enabled') && $package->supportsInstantBooking();
     }
 
-    private function initialStatus(BookingData $data, Quote $quote): array
+    private function initialStatus(BookingData $data, Quote $quote, int $voucherMinor = 0): array
     {
         if ($data->isStaff()) {
             return [$data->staffStatus === 'pending' ? 'pending' : 'confirmed', null];
         }
 
         $deposit = (int) ($quote->depositMinor ?? 0);
+        // voucherul acoperă tot sau măcar avansul: programarea e garantată, restul se achită la locație
+        if ($voucherMinor > 0 && $voucherMinor >= $deposit) {
+            return ['confirmed', null];
+        }
         if ($deposit > 0 && $data->paymentMethod === 'online') {
             return ['pending', CarbonImmutable::now()->addMinutes((int) $this->settings->int('booking.pending_minutes_online', 30))];
         }

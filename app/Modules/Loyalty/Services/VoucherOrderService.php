@@ -49,21 +49,38 @@ class VoucherOrderService
         return $this->gateways->active() !== null && $this->products() !== [];
     }
 
-    /** @return array<string, array{label: string, people: int, text: string, price_minor: int, package: Package}> produsele cu pachet activ și preț */
+    /**
+     * Produsele cu pachet activ și preț. Când pachetul are o ofertă activă (ex. campania de decembrie), voucherul
+     * se vinde la prețul din ofertă, iar prețul obișnuit apare tăiat.
+     *
+     * @return array<string, array{label: string, people: int, text: string, price_minor: int, old_price_minor: ?int, offer_until: ?string, package: Package}>
+     */
     public function products(): array
     {
-        $packages = Package::query()->active()->get()->keyBy(fn (Package $p) => $p->getTranslation('slug', 'ro'));
+        $packages = Package::query()->active()->with('priceRules')->get()->keyBy(fn (Package $p) => $p->getTranslation('slug', 'ro'));
         $products = [];
         foreach (self::PRODUCTS as $key => $product) {
             $package = $packages[$product['package']] ?? null;
             if (! $package || ! $package->hasPrice()) {
                 continue;
             }
-            $price = $package->pricing_model === 'per_person' ? (int) $package->price_minor * $product['people'] : (int) $package->price_minor;
-            $products[$key] = array_merge($product, ['price_minor' => $price, 'package' => $package]);
+            $offer = $package->currentOffer();
+            $regular = $this->priceFor($package, (int) $package->price_minor, $product['people']);
+            $price = $offer ? $this->priceFor($package, (int) $offer->price_minor, $product['people']) : $regular;
+            $products[$key] = array_merge($product, [
+                'price_minor' => $price,
+                'old_price_minor' => $price < $regular ? $regular : null,
+                'offer_until' => $price < $regular ? $offer->valid_until->format('d.m.Y') : null,
+                'package' => $package,
+            ]);
         }
 
         return $products;
+    }
+
+    private function priceFor(Package $package, int $unitPriceMinor, int $people): int
+    {
+        return $package->pricing_model === 'per_person' ? $unitPriceMinor * $people : $unitPriceMinor;
     }
 
     /**
