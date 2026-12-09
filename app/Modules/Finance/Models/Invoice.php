@@ -130,6 +130,20 @@ class Invoice extends Model
         return $this->gross_total_minor - $this->paid_minor;
     }
 
+    /** Pentru facturile emise: încasată / încasată parțial / neîncasată; null pentru ciorne, proforme și stornări. */
+    public function paymentState(): ?string
+    {
+        if ($this->status !== 'issued' || $this->document_type !== 'invoice' || $this->gross_total_minor <= 0) {
+            return null;
+        }
+
+        return match (true) {
+            $this->paid_minor >= $this->gross_total_minor => 'Încasată',
+            $this->paid_minor > 0 => 'Încasată parțial',
+            default => 'Neîncasată',
+        };
+    }
+
     public function typeLabel(): string
     {
         return self::TYPES[$this->document_type] ?? $this->document_type;

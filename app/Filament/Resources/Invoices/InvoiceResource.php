@@ -171,6 +171,11 @@ class InvoiceResource extends Resource
                 TextColumn::make('document_type')->label('Tip')->formatStateUsing(fn ($state, Invoice $record) => (Invoice::TYPES[$state] ?? $state).($record->kind === 'advance' ? ' (avans)' : '')),
                 TextColumn::make('buyer')->label('Cumpărător')->state(fn (Invoice $record) => $record->buyer_snapshot['name'] ?? $record->customer?->fullName() ?? 'Client persoană fizică'),
                 TextColumn::make('gross_total_minor')->label('Total')->formatStateUsing(fn ($state) => Money::format($state))->alignEnd(),
+                TextColumn::make('payment_state')->label('Încasare')->badge()->state(fn (Invoice $record) => $record->paymentState())->placeholder('—')
+                    ->color(fn (?string $state) => match ($state) {
+                        'Încasată' => 'success', 'Încasată parțial' => 'warning', default => 'danger'
+                    })
+                    ->description(fn (Invoice $record) => $record->paymentState() === 'Încasată parțial' ? 'rest '.Money::format($record->balanceMinor()) : null),
                 TextColumn::make('status')->label('Stare')->badge()->formatStateUsing(fn ($state) => ['draft' => 'Ciornă', 'issued' => 'Emisă', 'void' => 'Anulată'][$state] ?? $state)
                     ->color(fn ($state) => $state === 'issued' ? 'success' : 'gray'),
                 TextColumn::make('efactura_status')->label('e-Factura')->badge()->formatStateUsing(fn ($state) => Invoice::EFACTURA_STATUSES[$state] ?? $state)->color(fn ($state) => self::efacturaColor($state))
@@ -182,9 +187,10 @@ class InvoiceResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label('Stare')->options(['draft' => 'Ciornă', 'issued' => 'Emisă']),
                 SelectFilter::make('efactura_status')->label('e-Factura')->options(Invoice::EFACTURA_STATUSES)->multiple(),
+                Filter::make('unpaid')->label('Neîncasate')->query(fn (Builder $query) => $query->where('status', 'issued')->where('document_type', 'invoice')->whereColumn('paid_minor', '<', 'gross_total_minor')),
                 Filter::make('efactura_todo')->label('De transmis în e-Factura')->query(fn (Builder $query) => $query->whereIn('efactura_status', ['pending', 'validated', 'error', 'rejected'])),
             ])
-            ->recordActions([ViewAction::make(), EditAction::make()->visible(fn (Invoice $record) => self::canEdit($record)), InvoiceActions::xml()]);
+            ->recordActions([ViewAction::make(), EditAction::make()->visible(fn (Invoice $record) => self::canEdit($record)), InvoiceActions::collect(), InvoiceActions::xml()]);
     }
 
     public static function infolist(Schema $schema): Schema
@@ -212,6 +218,10 @@ class InvoiceResource extends Resource
                     TextEntry::make('vat_total_minor')->label('TVA')->formatStateUsing(fn ($state) => Money::format($state)),
                     TextEntry::make('rounding_minor')->label('Ajustare rotunjire')->formatStateUsing(fn ($state) => Money::format((int) $state))->visible(fn (Invoice $record) => (int) $record->rounding_minor !== 0),
                     TextEntry::make('gross_total_minor')->label('Total de plată')->formatStateUsing(fn ($state) => Money::format($state))->weight('bold'),
+                    TextEntry::make('paid_minor')->label('Încasat')->formatStateUsing(fn ($state) => Money::format((int) $state))
+                        ->visible(fn (Invoice $record) => $record->paymentState() !== null),
+                    TextEntry::make('balance')->label('Rest de încasat')->state(fn (Invoice $record) => Money::format($record->balanceMinor()))->weight('bold')->color('danger')
+                        ->visible(fn (Invoice $record) => $record->paymentState() !== null && $record->balanceMinor() > 0),
                 ]),
             ])->columnSpanFull(),
             Section::make('Linii')->columnSpanFull()->schema([
@@ -238,7 +248,7 @@ class InvoiceResource extends Resource
 
     public static function getRelations(): array
     {
-        return [RelationManagers\SubmissionsRelationManager::class];
+        return [RelationManagers\AllocationsRelationManager::class, RelationManagers\SubmissionsRelationManager::class];
     }
 
     public static function getPages(): array

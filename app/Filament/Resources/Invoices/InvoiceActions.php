@@ -9,9 +9,13 @@ use App\Modules\Finance\Efactura\EfacturaService;
 use App\Modules\Finance\Efactura\EfacturaValidator;
 use App\Modules\Finance\Efactura\UblInvoiceBuilder;
 use App\Modules\Finance\Models\Invoice;
+use App\Modules\Finance\Services\InvoicePaymentService;
 use App\Modules\Finance\Services\InvoiceService;
+use App\Support\LocalTime;
+use App\Support\Money;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -104,6 +108,25 @@ final class InvoiceActions
                 app(AuditLogger::class)->log('efactura.uploaded_manually', $record, ['upload_index' => $data['upload_index'] ?? null]);
                 Notification::make()->success()->title('Factura este marcată ca încărcată în SPV.')->send();
             });
+    }
+
+    /** Înregistrează încasarea facturii (de regulă prin bancă), integral sau parțial. */
+    public static function collect(): Action
+    {
+        return Action::make('collect')->label('Încasează')->icon('heroicon-o-banknotes')->color('success')
+            ->visible(fn (Invoice $record) => $record->status === 'issued' && $record->document_type === 'invoice' && $record->balanceMinor() > 0 && auth()->user()?->can('finance.issue'))
+            ->modalHeading(fn (Invoice $record) => 'Încasează factura '.$record->full_number)
+            ->modalDescription(fn (Invoice $record) => 'Total '.Money::format($record->gross_total_minor).', încasat '.Money::format($record->paid_minor).', rest '.Money::format($record->balanceMinor()).'. Pentru o încasare parțială, modificați suma.')
+            ->schema(fn (Invoice $record) => [
+                Select::make('method')->label('Cum s-a încasat')->options(InvoicePaymentService::METHODS)->default('bank_transfer')->required()->native(false),
+                TextInput::make('amount')->label('Suma (lei)')->numeric()->minValue(0.01)->maxValue($record->balanceMinor() / 100)->step(0.01)->required()
+                    ->default(number_format($record->balanceMinor() / 100, 2, '.', '')),
+                DatePicker::make('date')->label('Data încasării (din extrasul de cont)')->default(LocalTime::now()->toDateString())->maxDate(LocalTime::now()->toDateString())->required(),
+                TextInput::make('reference')->label('Referință (nr. OP / extras, opțional)')->maxLength(80),
+            ])
+            ->action(fn (Invoice $record, array $data) => self::run(fn () => app(InvoicePaymentService::class)->collect(
+                $record, $data['method'], (int) round(((float) $data['amount']) * 100), (string) $data['date'], $data['reference'] ?? null, auth()->user(),
+            ), 'Încasarea a fost înregistrată.'));
     }
 
     public static function storno(): Action
