@@ -65,9 +65,6 @@ class Reports extends Component
     public function tabs(): array
     {
         $tabs = ['summary', 'locations', 'specialists', 'services', 'matrix', 'occupancy', 'trend', 'distribution', 'sources', 'records'];
-        if (auth()->user()->can('reports.financial')) {
-            array_splice($tabs, 8, 0, ['financial']);
-        }
 
         return $tabs;
     }
@@ -160,9 +157,6 @@ class Reports extends Component
         $this->authorize('reports.export');
         abort_unless(in_array($format, ReportExport::FORMATS, true), 422);
         $report = in_array($this->tab, ReportTables::REPORTS, true) ? $this->tab : 'summary';
-        if (in_array($report, ReportTables::FINANCIAL, true)) {
-            $this->authorize('reports.financial');
-        }
         $export = ReportExport::create(['uuid' => (string) Str::uuid(), 'user_id' => auth()->id(), 'report' => $report, 'format' => $format,
             'locale' => app()->getLocale(), 'filters' => $this->filters]);
         ExportReport::dispatch($export->id);
@@ -189,9 +183,6 @@ class Reports extends Component
 
                 return;
             }
-        }
-        if (in_array($this->subscription['report'], ReportTables::FINANCIAL, true)) {
-            $this->authorize('reports.financial');
         }
         // The period comes from the frequency; the other filters are kept.
         $filters = $this->filters;
@@ -251,10 +242,6 @@ class Reports extends Component
                 break;
             case 'distribution':
                 $data['grid'] = $engine->distribution($f, $user);
-                break;
-            case 'financial':
-                $this->authorize('reports.financial');
-                $data['money'] = $engine->financial($f, $user);
                 break;
             case 'sources':
                 $data['sources'] = $engine->sources($f, $user);

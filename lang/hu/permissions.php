@@ -9,8 +9,6 @@ return [
         'documents' => 'Privát dokumentumok',
         'leads' => 'Megkeresések (leadek)',
         'tasks' => 'Feladatok',
-        'orders' => 'Szemüvegrendelések',
-        'payments' => 'Befizetések',
         'communications' => 'Kommunikáció',
         'campaigns' => 'Kampányok',
         'reports' => 'Jelentések',
@@ -72,18 +70,6 @@ return [
         'tasks' => [
             'manage' => 'Feladatok kezelése',
         ],
-        'orders' => [
-            'view' => 'Rendelések megtekintése',
-            'manage' => 'Rendelések létrehozása és módosítása',
-            'change_status' => 'Rendelések állapotának módosítása',
-            'export' => 'Rendelések exportálása',
-        ],
-        'payments' => [
-            'view' => 'Befizetések megtekintése',
-            'create' => 'Befizetések rögzítése',
-            'refund' => 'Visszatérítések és javítások',
-            'export' => 'Befizetések exportálása',
-        ],
         'communications' => [
             'view_log' => 'Üzenetnapló megtekintése',
             'send' => 'Működési üzenetek küldése',
@@ -96,7 +82,6 @@ return [
         ],
         'reports' => [
             'view' => 'Jelentések megtekintése',
-            'financial' => 'Pénzügyi jelentések megtekintése',
             'export' => 'Jelentések exportálása',
         ],
         'schedules' => [

@@ -36,10 +36,6 @@ class MessageTemplateSeeder extends Seeder
                 'ro' => ['Vă reamintim programarea', "Bună ziua, {patient_name}!\n\nVă reamintim programarea de {date}, ora {time}, la {location} ({location_address}).\n{instructions}\n\nDacă nu puteți ajunge: {manage_link}", 'Optica Optofarm: va asteptam {date}, ora {time}, la {location}. Daca nu puteti ajunge: {manage_link}'],
                 'hu' => ['Emlékeztető az időpontjáról', "Jó napot, {patient_name}!\n\nEmlékeztetjük időpontjára: {date}, {time}, {location} ({location_address}).\n{instructions}\n\nHa nem tud eljönni: {manage_link}", 'Optica Optofarm: varjuk {date}, {time}, {location}. Ha nem tud eljonni: {manage_link}'],
             ],
-            'order_ready' => [
-                'ro' => ['Comanda dumneavoastră este gata', "Bună ziua, {patient_name}!\n\nComanda {order_number} este gata și o puteți ridica de la {location} ({location_address}).\nTelefon: {location_phone}", 'Optica Optofarm: comanda {order_number} este gata de ridicare la {location}.'],
-                'hu' => ['Rendelése elkészült', "Jó napot, {patient_name}!\n\nA(z) {order_number} számú rendelése elkészült, átveheti itt: {location} ({location_address}).\nTelefon: {location_phone}", 'Optica Optofarm: a(z) {order_number} rendelese atveheto: {location}.'],
-            ],
             'recall' => [
                 'ro' => ['Este timpul pentru controlul periodic', "Bună ziua, {patient_name}!\n\nVă invităm la controlul periodic la {location}. Programări: {booking_link} sau {location_phone}.", 'Optica Optofarm: va invitam la controlul periodic la {location}. Programari: {booking_link}'],
                 'hu' => ['Ideje az időszakos kontrollnak', "Jó napot, {patient_name}!\n\nSzeretettel várjuk időszakos kontrollra: {location}. Időpontfoglalás: {booking_link} vagy {location_phone}.", 'Optica Optofarm: varjuk idoszakos kontrollra: {location}. Idopont: {booking_link}'],

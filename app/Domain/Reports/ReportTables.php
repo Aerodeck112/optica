@@ -6,7 +6,6 @@ use App\Models\Location;
 use App\Models\Service;
 use App\Models\Specialist;
 use App\Models\User;
-use App\Support\Money;
 use Carbon\CarbonImmutable;
 
 /**
@@ -15,10 +14,7 @@ use Carbon\CarbonImmutable;
  */
 class ReportTables
 {
-    public const REPORTS = ['summary', 'locations', 'specialists', 'services', 'matrix', 'occupancy', 'financial', 'sources', 'records'];
-
-    /** Reports with money need the financial right. */
-    public const FINANCIAL = ['financial'];
+    public const REPORTS = ['summary', 'locations', 'specialists', 'services', 'matrix', 'occupancy', 'sources', 'records'];
 
     public const MAX_ROWS = 50000;
 
@@ -109,20 +105,6 @@ class ReportTables
 
         return ['title' => __('reports.tabs.occupancy'), 'headers' => [__('crm.fields.location'), __('crm.fields.specialist'), __('reports.available_minutes'), __('reports.booked_minutes'), __('reports.kpi.occupancy')],
             'rows' => array_map(fn ($r) => [$locations[$r['location_id']] ?? '—', $specialists[$r['specialist_id']] ?? '—', $r['available'], $r['booked'], $r['rate']], $data)];
-    }
-
-    private function table_financial(ReportFilters $f, User $user): array
-    {
-        $m = $this->engine->financial($f, $user);
-        $rows = [];
-        foreach (['services_value', 'orders_value', 'received', 'advances', 'refunds', 'outstanding_now'] as $key) {
-            $rows[] = [__('reports.money.'.$key), Money::format($m[$key], false)];
-        }
-        foreach ($m['by_method'] as $method => $cents) {
-            $rows[] = [__('reports.money.method', ['method' => __('finance.methods.'.$method)]), Money::format($cents, false)];
-        }
-
-        return ['title' => __('reports.tabs.financial'), 'headers' => [__('reports.indicator'), __('reports.value_lei')], 'rows' => $rows];
     }
 
     private function table_sources(ReportFilters $f, User $user): array

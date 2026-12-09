@@ -10,6 +10,7 @@ Sursă principală: *Caiet de sarcini Optica Optofarm – Specificație unitară
 | 🟡 | parțial; detaliile sunt în coloana „Implementare” |
 | ⬜ | neimplementat încă |
 | ⚙️ | necesită configurare externă (credențiale, furnizor, hosting) |
+| 🚫 | eliminat la cererea beneficiarului |
 | 📥 | așteaptă date sau decizii de la beneficiar |
 
 Starea detaliată pe module este în PROGRESS.md.
@@ -72,19 +73,19 @@ Starea detaliată pe module este în PROGRESS.md.
 | ACC-01 | Permisiuni granulare, limitate pe locații și relația cu pacientul, refuz implicit | ✅ | Refuz implicit, domeniu pe locații, roluri personalizabile; `ClinicalAccess` aplică relația specialist–pacient pentru fișe și prescripții (`ClinicalRecordsTest`, `PatientFileTest`). |
 | ACC-02 | Autorizare pe server pentru obiect, API, fișier, export; jurnalizare | ✅ | Verificare pe server la fiecare cerere Livewire, la fiecare fișier și PDF. Se jurnalizează autentificările, deschiderea dosarelor și fișelor, afișarea CNP-ului, descărcările, exporturile PDF și modificările de drepturi. Exporturile Excel/CSV vin cu modulul de rapoarte. |
 
-## 6–7. Pacienți, documente medicale, leaduri, comenzi, financiar
+## 6–7. Pacienți, documente medicale, leaduri (comenzile și financiarul au fost scoase, D-029)
 
 | ID | Status | Observații |
 |---|---|---|
 | PAC-01 | ✅ | CRM → Pacienți: cod intern, date personale, limbă, adresă, sursă, reprezentant legal, relații de familie; CNP criptat, afișat doar la cerere cu dreptul `patients.view_sensitive` și jurnalizat. |
 | PAC-02 | ✅ | Telefon neunic; posibilele duplicate se arată înainte de salvare. Unirea se face manual, după comparare și confirmare, mută toate referințele și se jurnalizează (D-017). |
-| PAC-03 | 🟡 | Taburi: date personale, programări și vizite, fișe, prescripții, comenzi, financiar, documente, consimțăminte, sarcini, istoric cronologic. Tabul Comunicări apare cu modulul de comunicare; exportul dosarului vine cu rapoartele. |
+| PAC-03 | 🟡 | Taburi: date personale, programări și vizite, fișe, prescripții, documente, consimțăminte, sarcini, istoric cronologic. Tabul Comunicări apare cu modulul de comunicare; exportul dosarului vine cu rapoartele. |
 | MED-01…05 | ✅ / 📥 | Șabloane versionate cu unități, intervale și pași, utilizabile doar după validarea de către personal medical (D-016) 📥; ciornă → finalizare → amendamente cu autor, oră, motiv și valorile vechi/noi; prescripții cu autor, dată și versiune; PDF RO/HU cu antet, locație și specialist, observații netraduse, fără pretenția de semnătură calificată; documente private verificate după conținut (D-018). Aplicația nu calculează diagnostice sau prescripții. |
 | Consimțăminte | ✅ / 📥 | Informare, condiții și marketing pe canal, cu versiune, dată, sursă și istoric; acordul sau retragerea se înregistrează și la recepție; consimțămintele din formulare trec la pacient la conversie. Textele și retenția se validează de beneficiar 📥. |
 | CRM-01…02 | ✅ | CRM → Solicitări: tip, limbă, sursă și UTM, locație, responsabil, termen, istoric, note, sarcini; statusuri nou/contactat/în lucru/convertit/închis; conversia caută întâi pacientul existent. |
 | CRM-03 | 🟡 | UTM-urile din formular se păstrează; nu există pixeli publicitari. Atribuirea campaniilor vine cu rapoartele. |
-| CMD-01…03 | ✅ / ⚙️ | CRM → Comenzi ochelari: pacient, locație, responsabil, prescripție (valorile doar pentru cei autorizați), articole (ramă, lentile, tratamente), preț, avans, sold, termen; statusuri cu autor și oră; lista întârziatelor; istoric; document de predare PDF; legătura cu consultația. Mesajul „gata de ridicare” pleacă în limba pacientului, fără detalii medicale, când regula și canalul sunt configurate ⚙️. |
-| FIN-01…03 | ✅ | Valoarea serviciilor și a comenzilor separată de încasări; plăți, avansuri, restituiri cu dată, metodă, locație și operator; corecturile anulează cu motiv, fără ștergere; sume în bani întregi; avansul nu se numără de două ori; nicio pretenție de document fiscal (D-019). |
+| CMD-01…03 | 🚫 | **Eliminat la cererea beneficiarului (D-029):** comenzile de ochelari se țin în alt program. | CRM → Comenzi ochelari: pacient, locație, responsabil, prescripție (valorile doar pentru cei autorizați), articole (ramă, lentile, tratamente), preț, avans, sold, termen; statusuri cu autor și oră; lista întârziatelor; istoric; document de predare PDF; legătura cu consultația. Mesajul „gata de ridicare” pleacă în limba pacientului, fără detalii medicale, când regula și canalul sunt configurate ⚙️. |
+| FIN-01…03 | 🚫 | **Eliminat la cererea beneficiarului (D-029):** încasările și soldurile se țin în alt program; platforma nu are funcții financiare. | Valoarea serviciilor și a comenzilor separată de încasări; plăți, avansuri, restituiri cu dată, metodă, locație și operator; corecturile anulează cu motiv, fără ștergere; sume în bani întregi; avansul nu se numără de două ori; nicio pretenție de document fiscal (D-019). |
 
 ## 8. Bilingvism și traduceri
 
@@ -113,7 +114,7 @@ Starea detaliată pe module este în PROGRESS.md.
 |---|---|
 | RAP-01 | ✅ | CRM → Rapoarte: sinteză globală și pe aria permisă; managerii văd doar locațiile lor; drill-down locație → specialist → programări; indicatorii nu dau acces la documente clinice (în detaliu, numele pacientului apare doar pentru cei cu drept de pacienți). |
 | RAP-02 | ✅ | Filtre combinabile: perioadă și comparație (anterioară / anul trecut), locații, specialiști, servicii, status, sursă, pacient nou/revenit, creator, limba pacientului; filtre salvate. |
-| RAP-03 | ✅ | Centralizator locații, detaliu pe specialiști și servicii, matrice locație × specialist, evoluție, distribuție zile × ore, ocupare, financiar, surse, lista programărilor; fiecare indicator își afișează regula și numitorul (D-021). |
+| RAP-03 | ✅ | Centralizator locații, detaliu pe specialiști și servicii, matrice locație × specialist, evoluție, distribuție zile × ore, ocupare, surse, lista programărilor; fiecare indicator își afișează regula și numitorul (D-021). |
 | RAP-04 | ✅ | Programarea aparține locației consultației; pacienții unici se numără distinct pe tot setul (`ReportEngineTest`). |
 | RAP-05 | ✅ / ⚙️ | Export XLSX, CSV, PDF în RO/HU cu filtrele și data generării, generat în fundal, privat autorului, jurnalizat, șters după 7 zile; protecție la formule în foi de calcul. Rapoarte zilnice / săptămânale / lunare către destinatari expliciți, cu drepturile autorului; trimiterea cere un cont SMTP configurat ⚙️. |
 
@@ -179,5 +180,5 @@ Starea detaliată pe module este în PROGRESS.md.
 | Drepturi pe module (toate / fără) | Permisiuni pe acțiune + locații (mai granular) | ✅ |
 | Gestionare utilizatori: rol, status, fotografie | Admin → Utilizatori și Roluri, fotografia pe profilul de specialist | ✅ |
 | Registrul pacienților, pacienți duplicați, pacienți noi | | ⬜ |
-| Rapoarte (încasări, avansuri, datorii, statistici) | | ⬜ |
+| Rapoarte (statistici de programări) | Admin → Rapoarte; fără încasări sau datorii (D-029) | ✅ |
 | Raport salarizare, cheltuieli/facturi parteneri | **Exclus** din livrarea de bază (cap. 1 „Condiții și limite”) | — |

@@ -33,7 +33,7 @@ class ExportReport implements ShouldQueue
             return;
         }
         $user = $export->user;
-        $allowed = $user && $user->can('reports.export') && (! in_array($export->report, ReportTables::FINANCIAL, true) || $user->can('reports.financial'));
+        $allowed = $user && $user->can('reports.export');
         if (! $allowed) {
             $export->forceFill(['status' => 'failed', 'error' => 'forbidden', 'finished_at' => now()])->save();
 

@@ -144,12 +144,12 @@ class UserAdminTest extends TestCase
             ->assertHasErrors('permissions');
 
         Livewire::actingAs($admin)->test(RoleEditor::class)
-            ->set('name.ro', 'Optician vânzări')
-            ->set('permissions', ['orders.view', 'orders.manage'])
+            ->set('name.ro', 'Operator solicitări')
+            ->set('permissions', ['leads.view', 'leads.manage'])
             ->call('save')
             ->assertHasNoErrors();
         $custom = Role::where('is_system', false)->firstOrFail();
-        $this->assertSame('Optician vânzări', $custom->label('hu'));
+        $this->assertSame('Operator solicitări', $custom->label('hu'));
 
         Livewire::actingAs($admin)->test(RoleEditor::class, ['role' => $custom])->call('delete');
         $this->assertDatabaseMissing('roles', ['id' => $custom->id]);

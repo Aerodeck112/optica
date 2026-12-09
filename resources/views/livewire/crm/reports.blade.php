@@ -1,5 +1,4 @@
 @php
-    use App\Support\Money;
     $pct = fn ($v) => $v === null ? '—' : number_format($v, 1, ',', '.').' %';
     $num = fn ($v) => $v === null ? '—' : number_format($v, is_float($v) ? 1 : 0, ',', '.');
     $delta = function ($now, $before) {
@@ -27,11 +26,11 @@
         <h2 id="filters-title" class="sr-only">{{ __('reports.filters') }}</h2>
         <div class="flex flex-wrap items-end gap-3">
             <div>
-                <label for="r-from" class="field-label">{{ __('finance.from') }}</label>
+                <label for="r-from" class="field-label">{{ __('reports.from') }}</label>
                 <input id="r-from" type="date" wire:model.live="filters.from" class="input">
             </div>
             <div>
-                <label for="r-to" class="field-label">{{ __('finance.to') }}</label>
+                <label for="r-to" class="field-label">{{ __('reports.to') }}</label>
                 <input id="r-to" type="date" wire:model.live="filters.to" class="input">
             </div>
             <div>
@@ -314,23 +313,6 @@
                 </div>
                 @break
 
-            @case('financial')
-                <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list">
-                    @foreach (['services_value', 'orders_value', 'received', 'advances', 'refunds', 'outstanding_now'] as $key)
-                        <li class="panel p-4"><p class="text-xs font-medium text-muted">{{ __('reports.money.'.$key) }}</p>
-                            <p class="mt-1 text-2xl font-semibold tabular-nums text-heading">{{ Money::format($money[$key]) }}</p>
-                            <p class="mt-2 text-xs text-muted">{{ __('reports.money_rules.'.$key) }}</p></li>
-                    @endforeach
-                </ul>
-                @if ($money['by_method'])
-                    <div class="panel mt-4 overflow-x-auto">
-                        <table class="table-base"><thead><tr><th scope="col">{{ __('finance.method') }}</th><th scope="col" class="text-right">{{ __('finance.net') }}</th></tr></thead>
-                            <tbody>@foreach ($money['by_method'] as $m => $v)<tr><td>{{ __('finance.methods.'.$m) }}</td><td class="text-right tabular-nums">{{ Money::format($v) }}</td></tr>@endforeach</tbody></table>
-                    </div>
-                @endif
-                <p class="mt-2 text-xs text-muted">{{ __('finance.not_fiscal') }}</p>
-                @break
-
             @case('sources')
                 <div class="grid gap-4 lg:grid-cols-2">
                     <section class="panel overflow-x-auto" aria-labelledby="src-a">
@@ -417,7 +399,7 @@
                         <x-admin.text model="subscription.name" :label="__('reports.subscriptions.name')" required />
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div><label for="sub-r" class="field-label">{{ __('reports.subscriptions.report') }}</label>
-                                <select id="sub-r" wire:model="subscription.report" class="input">@foreach (\App\Domain\Reports\ReportTables::REPORTS as $r)@if ($r !== 'financial' || auth()->user()->can('reports.financial'))<option value="{{ $r }}">{{ __('reports.tabs.'.$r) }}</option>@endif @endforeach</select></div>
+                                <select id="sub-r" wire:model="subscription.report" class="input">@foreach (\App\Domain\Reports\ReportTables::REPORTS as $r)<option value="{{ $r }}">{{ __('reports.tabs.'.$r) }}</option>@endforeach</select></div>
                             <div><label for="sub-f" class="field-label">{{ __('reports.subscriptions.frequency') }}</label>
                                 <select id="sub-f" wire:model="subscription.frequency" class="input">@foreach (\App\Models\ReportSubscription::FREQUENCIES as $fr)<option value="{{ $fr }}">{{ __('reports.subscriptions.frequencies.'.$fr) }}</option>@endforeach</select></div>
                             <div><label for="sub-fmt" class="field-label">{{ __('reports.subscriptions.format') }}</label>

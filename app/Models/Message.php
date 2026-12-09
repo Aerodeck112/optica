@@ -46,11 +46,6 @@ class Message extends Model
         return $this->belongsTo(Appointment::class);
     }
 
-    public function order(): BelongsTo
-    {
-        return $this->belongsTo(Order::class);
-    }
-
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class);

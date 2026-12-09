@@ -89,7 +89,7 @@ Format: fiecare decizie are ID, context, decizie, motiv și dacă este reversibi
 ### D-018 Documente private
 - Fișierele pacienților se păstrează în `storage/app/private` (în afara directorului public), sub nume aleatorii fără extensie. Tipul se verifică după conținut (PDF, JPEG, PNG, WebP; maximum 20 MB). Descărcarea trece printr-un controller care verifică dreptul, jurnalizează accesul și trimite `X-Content-Type-Options: nosniff`. Ștergerea ascunde documentul; fișierul rămâne până la validarea regulilor de retenție (SEC-05).
 
-### D-019 Financiar operațional ca registru
+### D-019 Financiar operațional ca registru (retras prin D-029)
 - Sumele se păstrează în bani întregi (`*_cents`), nu în zecimale cu virgulă mobilă; totalurile și soldurile sunt exacte.
 - Valoarea (servicii efectuate, comenzi neanulate) și încasările (plăți minus restituiri) sunt separate. Avansul este o plată obișnuită marcată „avans”, deci achitarea soldului nu îl numără din nou. Fiecare plată are legătură explicită cu comanda sau serviciul plătit.
 - O plată nu poate depăși soldul, o restituire nu poate depăși suma încasată; operațiunile pe aceeași comandă sunt serializate prin blocare. O greșeală se anulează cu motiv (rândul rămâne în jurnal) și se reintroduce corect.
@@ -108,7 +108,7 @@ Format: fiecare decizie are ID, context, decizie, motiv și dacă este reversibi
 - Reprogramări = evenimente de mutare datate în perioadă, separat de programări și pacienți.
 - Ocupare = minute ale programărilor în statusurile care ocupă timp (în așteptare, confirmată, sosit, în consultație, finalizată, neprezentat) / minute de lucru calculate de același motor ca programarea online (orare, pauze, concedii, excepții, ora de vară), înmulțite cu capacitatea maximă configurată.
 - Pacient nou = fără o programare anterioară neanulată, în nicio locație.
-- Financiar: valoarea serviciilor, valoarea comenzilor predate, încasări, avansuri (incluse o singură dată), restituiri și soldurile de încasat sunt afișate separat.
+- ~~Financiar: valoarea serviciilor, a comenzilor, încasări, avansuri, restituiri și solduri~~ (fila a fost scoasă, D-029).
 - Sursele lipsă rămân vizibile; nicio conversie nu este atribuită unei campanii fără legătură înregistrată.
 - Calculele se fac în aplicație pentru grupările pe zi și oră (ora clinicii), fără a depinde de tabelele de fus orar ale MySQL, care lipsesc adesea pe găzduirea partajată.
 
@@ -161,6 +161,13 @@ Format: fiecare decizie are ID, context, decizie, motiv și dacă este reversibi
 - Utilizatorii care și-au configurat deja 2FA continuă să primească cererea de cod; funcția rămâne în aplicație (configurare, resetare din Administrare → Utilizatori).
 - Diagnosticul afișează un avertisment cât timp 2FA nu este obligatorie. **Înainte de a lucra cu datele reale ale pacienților** se setează `TWO_FACTOR_ENFORCED=true` în `.env` (rolurile superadministrator, administrator operațional, manager de locație și financiar).
 - Testele rulează cu `TWO_FACTOR_ENFORCED=true` (`phpunit.xml`) și există un test pentru varianta dezactivată.
+
+### D-029 Comenzile de ochelari și încasările sunt scoase din platformă
+- Cererea beneficiarului: clinica folosește deja alt program pentru comenzi și plăți; în această platformă contează gestionarea programărilor pacienților.
+- Se elimină: ecranele **Comenzi ochelari** și **Încasări**, filele **Comenzi** și **Financiar** din dosarul pacientului, documentul de predare, filele financiare din rapoarte, mesajul „comandă gata de ridicare”, permisiunile `orders.*`, `payments.*`, `reports.financial` și rolul implicit **Financiar**.
+- Migrarea `2026_12_09_000100_remove_orders_and_finance` șterge tabelele (`orders`, `order_items`, `order_events`, `service_charges`, `payments`), coloana `messages.order_id`, permisiunile, regulile și șabloanele „order_ready”, abonările la raportul financiar și rolul „finance” dacă nu are utilizatori. Actualizarea face backup înainte, deci revenirea se face din backup.
+- Rămân neschimbate: programările, pacienții, solicitările, sarcinile, mesajele despre programări, rapoartele de programări. Prețul serviciilor (afișat pe site, dacă e completat) nu are legătură cu încasările.
+- **Tipărirea programului** (Calendar → Tipărește programul): PDF cu programările unei zile, săptămâni sau luni, pe locație și medic, cu dreptul `appointments.view`; fiecare tipărire se jurnalizează (`calendar.printed`).
 
 ## Neconcordanțe constatate în surse – rezolvate de beneficiar (17.10.2026)
 

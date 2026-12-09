@@ -20,7 +20,6 @@ return [
         'appointment_rescheduled' => 'Időpont áthelyezve',
         'appointment_cancelled' => 'Időpont lemondva',
         'appointment_reminder' => 'Időpont-emlékeztető',
-        'order_ready' => 'Átvehető rendelés',
         'recall' => 'Kontrollvizsgálatra hívás',
         'marketing' => 'Kereskedelmi üzenet',
         'test' => 'Tesztüzenet',

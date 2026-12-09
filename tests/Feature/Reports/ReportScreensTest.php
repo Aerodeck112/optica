@@ -44,13 +44,13 @@ class ReportScreensTest extends TestCase
         [$location] = $this->seedAppointments();
         $this->signIn($this->staff('superadmin', ['all_locations' => true]));
         $component = Livewire::test(Reports::class)->set('filters.from', '2026-11-01')->set('filters.to', '2026-11-30');
-        foreach (['summary', 'locations', 'specialists', 'services', 'matrix', 'occupancy', 'trend', 'distribution', 'financial', 'sources', 'records'] as $tab) {
+        foreach (['summary', 'locations', 'specialists', 'services', 'matrix', 'occupancy', 'trend', 'distribution', 'sources', 'records'] as $tab) {
             $component->set('tab', $tab)->assertOk();
         }
         $component->set('tab', 'summary')->assertSee('33,3 %');
 
         $this->signIn($this->staff('marketing', ['all_locations' => true]));
-        Livewire::test(Reports::class)->set('tab', 'financial')->assertSet('tab', 'summary');
+        Livewire::test(Reports::class)->set('tab', 'nonexistent')->assertSet('tab', 'summary');
         Livewire::test(Reports::class)->set('filters.from', '2026-11-01')->set('tab', 'records')->assertDontSee('=CMD')->assertSee('P9');
 
         $this->signIn($this->staff('reception'));
@@ -113,15 +113,6 @@ class ReportScreensTest extends TestCase
             'filters' => [], 'recipients' => ['manager@example.test'], 'created_by' => $user->id]);
         $this->artisan('reports:send-scheduled')->assertSuccessful();
         $this->assertStringContainsString('nu este configurat', $sub->fresh()->last_result);
-
-        // Rights are those of the author at sending time.
-        $marketing = $this->staff('marketing');
-        $financial = ReportSubscription::create(['name' => 'Bani', 'report' => 'financial', 'format' => 'csv', 'locale' => 'ro', 'frequency' => 'daily',
-            'filters' => [], 'recipients' => ['x@example.test'], 'created_by' => $marketing->id]);
-        ChannelAccount::create(['channel' => 'email', 'driver' => 'smtp', 'name' => 'Mail', 'sender' => 'noreply@example.test', 'is_active' => true,
-            'credentials' => ['host' => '127.0.0.1', 'port' => 2525, 'username' => 'u', 'password' => 'p']]);
-        $this->artisan('reports:send-scheduled', ['--force' => true])->assertSuccessful();
-        $this->assertSame('forbidden', $financial->fresh()->last_result);
     }
 
     public function test_subscriptions_validate_recipients(): void

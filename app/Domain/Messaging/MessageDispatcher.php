@@ -7,7 +7,6 @@ use App\Models\Location;
 use App\Models\Message;
 use App\Models\MessageRule;
 use App\Models\MessageTemplate;
-use App\Models\Order;
 use App\Models\Patient;
 use App\Support\Ui\SiteUrl;
 use Carbon\CarbonImmutable;
@@ -69,20 +68,6 @@ class MessageDispatcher
             $type.':appointment:'.$appointment->id.':'.$start->timestamp, $sendAfter);
     }
 
-    public function forOrder(Order $order, string $type): ?Message
-    {
-        $order->loadMissing(['patient', 'location']);
-        $locale = $order->patient->locale ?? 'ro';
-
-        return $this->queue($type, $order->location_id, $locale, [
-            'patient_name' => $order->patient->fullName(),
-            'order_number' => $order->number,
-            'location' => $order->location?->publicValue('name', $locale) ?? $order->location?->name($locale),
-            'location_address' => $order->location?->address,
-            'location_phone' => $order->location?->phone,
-        ], ['patient_id' => $order->patient_id, 'order_id' => $order->id], $order->patient->phone, $order->patient->email, $type.':order:'.$order->id);
-    }
-
     /** Recall at a date set by authorised staff (COM-04); the message carries no clinical detail. */
     public function recall(Patient $patient, Location $location, CarbonImmutable $sendAt, ?int $userId): ?Message
     {
@@ -97,7 +82,7 @@ class MessageDispatcher
     }
 
     /**
-     * @param  array<string, mixed>  $links  patient_id, appointment_id, order_id, context_starts_at, created_by
+     * @param  array<string, mixed>  $links  patient_id, appointment_id, context_starts_at, created_by
      */
     private function queue(string $type, ?int $locationId, string $locale, array $vars, array $links, ?string $phone, ?string $email, string $key, ?CarbonImmutable $sendAfter = null): ?Message
     {

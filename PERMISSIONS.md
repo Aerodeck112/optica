@@ -25,11 +25,9 @@ Identificatorii sunt stabili (LNG-03). Etichetele lor sunt traductibile.
 | Prescripții | `prescriptions.view`, `prescriptions.create`, `prescriptions.amend` |
 | Documente private | `documents.view`, `documents.upload`, `documents.delete` |
 | Leaduri și sarcini | `leads.view`, `leads.manage`, `leads.export`, `tasks.manage` |
-| Comenzi ochelari | `orders.view`, `orders.manage`, `orders.change_status`, `orders.export` |
-| Financiar | `payments.view`, `payments.create`, `payments.refund`, `payments.export` |
 | Comunicări | `communications.view_log`, `communications.send`, `communications.templates` |
 | Campanii | `campaigns.view`, `campaigns.manage`, `campaigns.send` |
-| Rapoarte | `reports.view`, `reports.financial`, `reports.export` |
+| Rapoarte | `reports.view`, `reports.export` |
 | Orare | `schedules.view`, `schedules.manage` |
 | Nomenclatoare | `catalog.manage` (locații, specialiști, servicii, resurse) |
 | CMS și SEO | `cms.edit`, `cms.publish`, `media.manage`, `seo.manage` |
@@ -49,49 +47,43 @@ Identificatorii sunt stabili (LNG-03). Etichetele lor sunt traductibile.
 
 Legendă: ● acordat · L = limitat la locațiile atribuite · O = numai pacienții proprii · – refuzat
 
-| Permisiune | Superadmin | Admin operațional | Manager locație | Recepție | Medic / Optometrist | Asistent | Marketing | Financiar | Editor site |
-|---|---|---|---|---|---|---|---|---|---|
-| patients.view / create / update | ● | ● | L | L | L | L | – | L (view) | – |
-| patients.view_sensitive (CNP) | ● | – | L | L | L | – | – | – | – |
-| patients.merge | ● | ● | L | – | – | – | – | – | – |
-| patients.export | ● | ● | L | – | – | – | – | – | – |
-| appointments.view / create / update / cancel | ● | ● | L | L | L | L | – | – | – |
-| appointments.change_status | ● | ● | L | L | L | L | – | – | – |
-| appointments.export | ● | ● | L | – | – | – | – | – | – |
-| medical_records.view | – (explicit) | – | – | – | – | – | – | – | – |
-| medical_records.view_own | – (explicit) | – | – | – | O | – | – | – | – |
-| medical_records.create / finalize / amend | – | – | – | – | O | – | – | – | – |
-| medical_records.templates (validarea șabloanelor) | – (se acordă explicit unui medic coordonator) | – | – | – | – | – | – | – | – |
-| prescriptions.view | – | – | – | – | O | L (delegat) | – | – | – |
-| prescriptions.create / amend | – | – | – | – | O | – | – | – | – |
-| documents.view / upload | – | – | L | L (administrative) | O | L | – | – | – |
-| documents.delete | – | – | – | – | – | – | – | – | – |
-| leads.view / manage | ● | ● | L | L | – | – | ● | – | – |
-| tasks.manage | ● | ● | L | L | L | L | ● | – | – |
-| orders.view / manage / change_status | ● | ● | L | L | L | L | – | L (view) | – |
-| payments.view / create | ● | ● | L | L | – | – | – | L | – |
-| payments.refund | ● | – | L | – | – | – | – | L | – |
-| payments.export | ● | – | L | – | – | – | – | L | – |
-| communications.view_log / send | ● | ● | L | L | – | – | – | – | – |
-| communications.templates | ● | ● | – | – | – | – | ● | – | – |
-| campaigns.* | ● | – | – | – | – | – | ● | – | – |
-| reports.view | ● | ● | L | – | – | – | ● (marketing) | L | – |
-| reports.financial | ● | – | L | – | – | – | – | L | – |
-| reports.export | ● | ● | L | – | – | – | ● | L | – |
-| schedules.view | ● | ● | L | L | L (propriu) | L | – | – | – |
-| schedules.manage | ● | ● | L | – | – | – | – | – | – |
-| catalog.manage | ● | ● | – | – | – | – | – | – | – |
-| cms.edit / media.manage / seo.manage | ● | – | – | – | – | – | ● | – | ● |
-| cms.publish | ● | – | – | – | – | – | – | – | ● |
-| translations.edit / publish | ● | – | – | – | – | – | – | – | ● |
-| users.view / manage, roles.manage | ● | – | – | – | – | – | – | – | – |
-| settings.manage, integrations.manage | ● | – | – | – | – | – | – | – | – |
-| system.updates / backups / diagnostics / import | ● | – | – | – | – | – | – | – | – |
-| audit.view | ● | – | – | – | – | – | – | – | – |
+| Permisiune | Superadmin | Admin operațional | Manager locație | Recepție | Medic / Optometrist | Asistent | Marketing | Editor site |
+|---|---|---|---|---|---|---|---|---|
+| patients.view / create / update | ● | ● | L | L | L | L | – | – |
+| patients.view_sensitive (CNP) | ● | – | L | L | L | – | – | – |
+| patients.merge | ● | ● | L | – | – | – | – | – |
+| patients.export | ● | ● | L | – | – | – | – | – |
+| appointments.view / create / update / cancel | ● | ● | L | L | L | L | – | – |
+| appointments.change_status | ● | ● | L | L | L | L | – | – |
+| appointments.export | ● | ● | L | – | – | – | – | – |
+| medical_records.view | – (explicit) | – | – | – | – | – | – | – |
+| medical_records.view_own | – (explicit) | – | – | – | O | – | – | – |
+| medical_records.create / finalize / amend | – | – | – | – | O | – | – | – |
+| medical_records.templates (validarea șabloanelor) | – (se acordă explicit unui medic coordonator) | – | – | – | – | – | – | – |
+| prescriptions.view | – | – | – | – | O | L (delegat) | – | – |
+| prescriptions.create / amend | – | – | – | – | O | – | – | – |
+| documents.view / upload | – | – | L | L (administrative) | O | L | – | – |
+| documents.delete | – | – | – | – | – | – | – | – |
+| leads.view / manage | ● | ● | L | L | – | – | ● | – |
+| tasks.manage | ● | ● | L | L | L | L | ● | – |
+| communications.view_log / send | ● | ● | L | L | – | – | – | – |
+| communications.templates | ● | ● | – | – | – | – | ● | – |
+| campaigns.* | ● | – | – | – | – | – | ● | – |
+| reports.view | ● | ● | L | – | – | – | ● (marketing) | – |
+| reports.export | ● | ● | L | – | – | – | ● | – |
+| schedules.view | ● | ● | L | L | L (propriu) | L | – | – |
+| schedules.manage | ● | ● | L | – | – | – | – | – |
+| catalog.manage | ● | ● | – | – | – | – | – | – |
+| cms.edit / media.manage / seo.manage | ● | – | – | – | – | – | ● | ● |
+| cms.publish | ● | – | – | – | – | – | – | ● |
+| translations.edit / publish | ● | – | – | – | – | – | – | ● |
+| users.view / manage, roles.manage | ● | – | – | – | – | – | – | – |
+| settings.manage, integrations.manage | ● | – | – | – | – | – | – | – |
+| system.updates / backups / diagnostics / import | ● | – | – | – | – | – | – | – |
+| audit.view | ● | – | – | – | – | – | – | – |
 
 Note:
 - Rolul **Marketing** nu are acces la pacienți ca fișe; vede numai contactele eligibile pentru campanii (după limbă, locație și acord), fără diagnostice (MKT-01).
-- Rolul **Financiar** vede valori și plăți, fără conținut clinic (rol „Financiar” din caiet).
 - **Editor site** nu are acces la pacienți.
 - Matricea de mai sus este configurația inițială din seeder (`RolesAndPermissionsSeeder`). Beneficiarul o poate modifica din „Utilizatori → Roluri”, iar fiecare modificare este jurnalizată.
 

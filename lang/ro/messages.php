@@ -20,7 +20,6 @@ return [
         'appointment_rescheduled' => 'Programare mutată',
         'appointment_cancelled' => 'Programare anulată',
         'appointment_reminder' => 'Reminder programare',
-        'order_ready' => 'Comandă gata de ridicare',
         'recall' => 'Rechemare la control',
         'marketing' => 'Mesaj comercial',
         'test' => 'Mesaj de test',

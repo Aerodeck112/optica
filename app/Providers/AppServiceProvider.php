@@ -8,9 +8,7 @@ use App\Http\Middleware\UseStaffLocale;
 use App\Models\Appointment;
 use App\Models\Lead;
 use App\Models\Location;
-use App\Models\Order;
 use App\Models\Patient;
-use App\Models\ServiceCharge;
 use App\Models\User;
 use App\Support\Access\AccessControl;
 use App\Support\Access\PermissionCatalog;
@@ -79,7 +77,6 @@ class AppServiceProvider extends ServiceProvider
         // Short, stable names for polymorphic links (tasks, audit), independent of class names.
         Relation::morphMap([
             'lead' => Lead::class, 'patient' => Patient::class, 'appointment' => Appointment::class,
-            'order' => Order::class, 'service_charge' => ServiceCharge::class,
         ]);
 
         // Livewire update requests re-run these, so a component never escapes auth, 2FA or the staff locale.

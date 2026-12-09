@@ -2,6 +2,14 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Versiunile urmează SemVer.
 
+## [0.6.0-rc4] – 2026-12-09
+### Adăugat
+- Calendar → **Tipărește programul**: PDF cu programările zilei, săptămânii sau lunii afișate, pe locație și medic (Ora, Pacient, Telefon, Serviciu, Status). Fiecare tipărire se jurnalizează.
+
+### Eliminat
+- **Comenzi ochelari** și **Încasări** (ecrane, filele din dosarul pacientului, documentul de predare), filele financiare din rapoarte, mesajul „comandă gata de ridicare”, permisiunile `orders.*`, `payments.*`, `reports.financial` și rolul implicit **Financiar** (vezi D-029). Migrarea șterge tabelele corespunzătoare; actualizarea face backup înainte.
+- Ghidurile pentru recepție și administrator nu mai descriu aceste funcții.
+
 ## [0.6.0-rc3] – 2026-12-09
 ### Adăugat
 - Ghid pentru administratorul platformei (`docs/GHID-ADMINISTRATOR.md`) și ghid pentru personalul de la recepție (`docs/GHID-RECEPTIE.md`).

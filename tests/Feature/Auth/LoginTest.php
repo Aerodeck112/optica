@@ -96,7 +96,7 @@ class LoginTest extends TestCase
 
         $this->post('/crm/logout');
         $secret = app(TwoFactor::class)->generateSecret();
-        $user = $this->staff('finance', ['email' => 'otp2@example.test']);
+        $user = $this->staff('location_manager', ['email' => 'otp2@example.test']);
         $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => now()])->save();
         $this->post('/crm/login', ['email' => 'otp2@example.test', 'password' => 'password'])->assertRedirect(route('crm.two-factor.challenge'));
     }

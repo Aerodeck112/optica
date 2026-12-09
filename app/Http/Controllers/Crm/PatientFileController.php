@@ -5,18 +5,14 @@ namespace App\Http\Controllers\Crm;
 use App\Domain\Clinical\ClinicalAccess;
 use App\Domain\Documents\DocumentVault;
 use App\Http\Controllers\Controller;
-use App\Domain\Finance\Ledger;
+use App\Http\Controllers\Crm\Concerns\RendersPdf;
 use App\Models\ClinicalRecord;
-use App\Models\Order;
 use App\Models\PatientDocument;
 use App\Models\Prescription;
 use App\Support\Audit\AuditLogger;
-use App\Support\Settings;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -25,6 +21,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PatientFileController extends Controller
 {
+    use RendersPdf;
+
     public function document(PatientDocument $document, DocumentVault $vault): Response
     {
         abort_unless(Gate::allows('documents.view'), 403);
@@ -60,16 +58,6 @@ class PatientFileController extends Controller
             'prescriptie-'.$prescription->patient->code.'-v'.$prescription->version);
     }
 
-    /** Handover document for an order (CMD-03); it is not a fiscal document (FIN-03). */
-    public function orderHandover(Request $request, Order $order, Ledger $ledger): Response
-    {
-        abort_unless($request->user()->can('orders.view', $order->location_id), 403);
-        $locale = $this->locale($request, $order->patient?->locale);
-        app(AuditLogger::class)->log('orders.handover_pdf', $order, [], null, $order->location_id);
-
-        return $this->pdf('pdf.order-handover', ['order' => $order->load(['patient', 'location', 'items', 'responsible']), 'summary' => $ledger->summary($order)], $locale, 'predare-'.$order->number);
-    }
-
     /** A report export: only its author, only with the export right (RAP-05). */
     public function reportExport(Request $request, string $uuid): Response
     {
@@ -81,33 +69,5 @@ class PatientFileController extends Controller
         return Storage::disk('local')->download($export->path, 'raport-'.$export->report.'-'.$export->created_at->format('Ymd-Hi').'.'.$export->format, [
             'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store',
         ]);
-    }
-
-    private function locale(Request $request, ?string $default = null): string
-    {
-        $locale = (string) $request->query('lang', $default ?? app()->getLocale());
-
-        return in_array($locale, config('optica.locales'), true) ? $locale : config('app.fallback_locale');
-    }
-
-    private function pdf(string $view, array $data, string $locale, string $name): Response
-    {
-        $previous = app()->getLocale();
-        app()->setLocale($locale);
-        try {
-            $logo = public_path('images/logo-optofarm.png');
-            $html = view($view, $data + [
-                'locale' => $locale,
-                'logo' => is_file($logo) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($logo)) : null,
-                'phones' => (array) Settings::get('site.booking_phones', []),
-                'tz' => config('optica.clinic_timezone'),
-            ])->render();
-        } finally {
-            app()->setLocale($previous);
-        }
-
-        return Pdf::loadHTML($html)->setPaper('a4')->setOption(['defaultFont' => 'DejaVu Sans', 'isRemoteEnabled' => false, 'isFontSubsettingEnabled' => true])
-            ->stream(Str::slug($name).'.pdf', ['Attachment' => false])
-            ->withHeaders(['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

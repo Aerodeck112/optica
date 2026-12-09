@@ -54,7 +54,7 @@ class AccessControlTest extends TestCase
         $this->assertTrue(Gate::forUser($reception)->allows('appointments.create', $a));
         $this->assertFalse(Gate::forUser($reception)->allows('appointments.create', $b));
         $this->assertSame([$a->id], app(AccessControl::class)->locationIdsFor($reception, 'appointments.view'));
-        $this->assertSame([], app(AccessControl::class)->locationIdsFor($reception, 'reports.financial'));
+        $this->assertSame([], app(AccessControl::class)->locationIdsFor($reception, 'reports.export'));
     }
 
     public function test_superadmin_has_all_locations_but_no_implicit_clinical_access(): void

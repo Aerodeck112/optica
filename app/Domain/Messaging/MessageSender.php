@@ -263,7 +263,6 @@ class MessageSender
                     'category' => 'operational',
                     'patient_id' => $failed->patient_id,
                     'appointment_id' => $failed->appointment_id,
-                    'order_id' => $failed->order_id,
                     'location_id' => $failed->location_id,
                     'context_starts_at' => $failed->context_starts_at,
                     'send_after' => now(),

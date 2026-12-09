@@ -41,7 +41,7 @@ config/optica.php          limbi, fus orar, reguli de rezervare, securitate
 lang/{ro,hu}/              textele standard (înlocuite la actualizare)
 routes/console.php         sarcinile cronului
 ```
-Modulele următoare urmează aceeași structură: `app/Domain/{Patients,Medical,Leads,Orders,Finance,Messaging,Reports,Cms,System}`.
+Modulele următoare urmează aceeași structură: `app/Domain/{Patients,Medical,Leads,Messaging,Reports,Cms,System}`.
 
 ## 3. Rute (ARC-03)
 | Prefix | Public | Limbă | Middleware |
@@ -99,7 +99,7 @@ Modulele următoare urmează aceeași structură: `app/Domain/{Patients,Medical,
 
 | `waitlist_entries` | lista de așteptare per locație |
 
-Tabele planificate: `medical_records`, `medical_record_amendments`, `prescriptions`, `documents`, `consents`, `leads`, `tasks`, `orders`, `order_status_events`, `payments`, `message_templates`, `messages`, `message_attempts`, `campaigns`, `pages`, `page_versions`, `media`, `menus`, `redirects`, `import_batches`, `import_rows`, `saved_report_filters`, `update_runs`.
+Tabele planificate: `medical_records`, `medical_record_amendments`, `prescriptions`, `documents`, `consents`, `leads`, `tasks`, `message_templates`, `messages`, `message_attempts`, `campaigns`, `pages`, `page_versions`, `media`, `menus`, `redirects`, `import_batches`, `import_rows`, `saved_report_filters`, `update_runs`.
 
 ## 5. Motorul de disponibilitate
 1. **Ferestre de lucru** (`WorkingWindows`): pentru fiecare dată locală se aleg orarele active ale combinației specialist × locație. Se calculează săptămâna din ciclu, se iau segmentele zilei (filtrate pe serviciu și, pentru online, pe flagul `online_enabled`), se scad excepțiile „indisponibil” (zi întreagă sau interval) și se adaugă excepțiile „disponibil”. Orele locale se convertesc în UTC **pe fiecare dată în parte**, deci trecerea la ora de vară sau de iarnă nu deplasează programul.

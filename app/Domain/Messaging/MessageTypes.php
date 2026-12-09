@@ -16,7 +16,6 @@ final class MessageTypes
         'appointment_rescheduled' => ['context' => 'appointment', 'vars' => self::APPOINTMENT_VARS],
         'appointment_cancelled' => ['context' => 'appointment', 'vars' => ['patient_name', 'date', 'time', 'location', 'location_phone', 'booking_link']],
         'appointment_reminder' => ['context' => 'appointment', 'vars' => self::APPOINTMENT_VARS, 'offset' => true],
-        'order_ready' => ['context' => 'order', 'vars' => ['patient_name', 'order_number', 'location', 'location_address', 'location_phone']],
         'recall' => ['context' => 'patient', 'vars' => ['patient_name', 'location', 'location_phone', 'booking_link']],
         'marketing' => ['context' => 'campaign', 'vars' => ['patient_name', 'booking_link', 'unsubscribe_link']],
     ];
@@ -48,7 +47,6 @@ final class MessageTypes
             'instructions' => $locale === 'hu' ? 'Hozza magával jelenlegi szemüvegét.' : 'Aduceți ochelarii pe care îi purtați.',
             'manage_link' => url('/programare/gestionare/exemplu'),
             'booking_link' => url('/programare'),
-            'order_number' => 'C2026-000123',
             'unsubscribe_link' => url('/dezabonare/exemplu'),
         ];
     }

@@ -9,8 +9,6 @@ return [
         'documents' => 'Documente private',
         'leads' => 'Solicitări (leaduri)',
         'tasks' => 'Sarcini',
-        'orders' => 'Comenzi de ochelari',
-        'payments' => 'Încasări',
         'communications' => 'Comunicări',
         'campaigns' => 'Campanii',
         'reports' => 'Rapoarte',
@@ -72,18 +70,6 @@ return [
         'tasks' => [
             'manage' => 'Gestionează sarcini',
         ],
-        'orders' => [
-            'view' => 'Vezi comenzile',
-            'manage' => 'Creează și modifică comenzi',
-            'change_status' => 'Schimbă statusul comenzilor',
-            'export' => 'Exportă comenzi',
-        ],
-        'payments' => [
-            'view' => 'Vezi încasările',
-            'create' => 'Înregistrează încasări',
-            'refund' => 'Rambursări și corecții',
-            'export' => 'Exportă încasări',
-        ],
         'communications' => [
             'view_log' => 'Vezi istoricul mesajelor',
             'send' => 'Trimite mesaje operaționale',
@@ -96,7 +82,6 @@ return [
         ],
         'reports' => [
             'view' => 'Vezi rapoartele',
-            'financial' => 'Vezi rapoartele financiare',
             'export' => 'Exportă rapoarte',
         ],
         'schedules' => [

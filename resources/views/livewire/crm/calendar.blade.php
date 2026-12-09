@@ -31,9 +31,15 @@
                 @foreach (['active', 'cancelled', 'all'] as $f)<option value="{{ $f }}">{{ __('calendar.status_filter.'.$f) }}</option>@endforeach
             </select>
         </div>
-        @if ($canCreate)
-            <button type="button" class="btn-secondary ml-auto" wire:click="openWaitlist">{{ __('calendar.waitlist.button', ['count' => $waitlistEntries->count()]) }}</button>
-        @endif
+        <div class="ml-auto flex flex-wrap gap-2">
+            @if ($locationId)
+                <a href="{{ route('crm.calendar.print', ['date' => $date, 'range' => in_array($view, ['week', 'month'], true) ? $view : 'day', 'loc' => $locationId, 'sp' => $specialistId, 'st' => $statusFilter]) }}"
+                   target="_blank" rel="noopener" class="btn-secondary" title="{{ __('calendar.print.hint') }}">{{ __('calendar.print.button') }}</a>
+            @endif
+            @if ($canCreate)
+                <button type="button" class="btn-secondary" wire:click="openWaitlist">{{ __('calendar.waitlist.button', ['count' => $waitlistEntries->count()]) }}</button>
+            @endif
+        </div>
     </div>
 
     <div class="mt-4 flex flex-wrap items-center gap-3">

@@ -6,7 +6,6 @@ use App\Domain\Messaging\CampaignService;
 use App\Domain\Messaging\MessageSender;
 use App\Domain\Messaging\SmsSegments;
 use App\Domain\Messaging\TemplateRenderer;
-use App\Domain\Orders\OrderService;
 use App\Domain\Scheduling\BookingService;
 use App\Enums\AppointmentSource;
 use App\Models\Campaign;
@@ -286,24 +285,6 @@ class MessagingTest extends TestCase
 
         $this->assertSame('delivered', $message->fresh()->status);
         $this->assertTrue(Consent::where('contact_phone', '40744000009')->where('channel', 'whatsapp')->where('granted', false)->exists());
-    }
-
-    public function test_order_ready_message_carries_no_clinical_detail(): void
-    {
-        $this->sms();
-        MessageRule::create(['type' => 'order_ready', 'enabled' => true, 'channels' => ['sms']]);
-        MessageTemplate::create(['type' => 'order_ready', 'channel' => 'sms', 'locale' => 'hu', 'body' => 'Kedves {patient_name}! A(z) {order_number} rendelése átvehető: {location}.']);
-        $patient = $this->makePatient(['locale' => 'hu', 'phone' => '0744 555 666']);
-        $location = $this->makeLocation();
-        $order = app(OrderService::class)->create($patient, ['location_id' => $location->id], [['kind' => 'frame', 'description' => 'Keret', 'quantity' => 1, 'unit_price_cents' => 100]], $this->staff('reception'));
-        $user = $this->staff('reception');
-        foreach (['lab', 'quality_check', 'ready'] as $status) {
-            $order = app(OrderService::class)->changeStatus($order, $status, $user);
-        }
-
-        $message = Message::where('order_id', $order->id)->firstOrFail();
-        $this->assertSame('hu', $message->locale);
-        $this->assertStringContainsString($order->number, $message->body);
     }
 
     private function twilioSignature(string $url, array $params): string

@@ -34,7 +34,7 @@ Instalarea de test are același cod ca site-ul live, dar:
 - nu apare în Google (`robots.txt` blochează tot, fiecare răspuns are `X-Robots-Tag: noindex`);
 - fiecare pagină a site-ului are o bandă „Site de test”, iar CRM-ul are eticheta „Mediu de test”;
 - **niciun mesaj nu ajunge la pacienți**: emailurile, SMS-urile și mesajele WhatsApp pleacă doar către adresele și numerele de test trecute la instalare (`OPTICA_TEST_RECIPIENTS`); celelalte apar în jurnal ca „sărit – site de test”;
-- poate primi date demonstrative fictive (pacienți, programări, comenzi marcate DEMO), fără conturi de acces cu parole cunoscute.
+- poate primi date demonstrative fictive (pacienți și programări marcate DEMO), fără conturi de acces cu parole cunoscute.
 
 Pași:
 1. cPanel → *Domains* → *Create A New Domain* → `test.optica-optofarm.ro`, cu document root `/home/UTILIZATOR/optica-test/public` (debifați *Share document root*). Activați SSL (cPanel → *SSL/TLS Status* → *Run AutoSSL*).

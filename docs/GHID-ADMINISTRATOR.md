@@ -12,7 +12,7 @@ Platforma are trei părți legate între ele:
 | Parte | Ce conține | Cine o folosește |
 |---|---|---|
 | **Site public** (RO/HU) | pagini, servicii, medici, puncte de lucru, oferte, programare online, formulare de contact | pacienții |
-| **CRM** | calendar, pacienți, solicitări, sarcini, comenzi de ochelari, încasări, mesaje, rapoarte | personalul clinicii |
+| **CRM** | calendar și tipărirea programului, pacienți, solicitări, sarcini, mesaje, rapoarte | personalul clinicii |
 | **Administrare și sistem** | locații, medici, servicii, orare, utilizatori, roluri, CMS, traduceri, canale de mesaje, backup, actualizări, import | dumneavoastră |
 
 Principii pe care platforma le aplică și pe care trebuie să le păstrați:
@@ -28,7 +28,7 @@ Principii pe care platforma le aplică și pe care trebuie să le păstrați:
 
 ### Autentificarea și 2FA
 1. Intrați la `https://domeniu/crm/login` cu contul creat în installer.
-2. **În acest moment, verificarea în doi pași (2FA) nu este obligatorie** (`TWO_FACTOR_ENFORCED=false` în `.env`): vă autentificați doar cu email și parolă, iar **Sistem → Diagnostic** afișează un avertisment. **Înainte de a lucra cu datele reale ale pacienților, activați-o**: adăugați în `.env` linia `TWO_FACTOR_ENFORCED=true`. De atunci 2FA este obligatorie pentru rolurile *Superadministrator*, *Administrator operațional*, *Manager locație* și *Financiar*: la prima autentificare scanați codul QR cu o aplicație de autentificare (de exemplu Google Authenticator) și introduceți codul din 6 cifre. Cine și-a configurat deja 2FA continuă să primească cererea de cod și cât timp opțiunea este dezactivată. Dacă se pierde telefonul, aveți nevoie de un alt superadministrator care să vă reseteze 2FA.
+2. **În acest moment, verificarea în doi pași (2FA) nu este obligatorie** (`TWO_FACTOR_ENFORCED=false` în `.env`): vă autentificați doar cu email și parolă, iar **Sistem → Diagnostic** afișează un avertisment. **Înainte de a lucra cu datele reale ale pacienților, activați-o**: adăugați în `.env` linia `TWO_FACTOR_ENFORCED=true`. De atunci 2FA este obligatorie pentru rolurile *Superadministrator*, *Administrator operațional* și *Manager locație*: la prima autentificare scanați codul QR cu o aplicație de autentificare (de exemplu Google Authenticator) și introduceți codul din 6 cifre. Cine și-a configurat deja 2FA continuă să primească cererea de cod și cât timp opțiunea este dezactivată. Dacă se pierde telefonul, aveți nevoie de un alt superadministrator care să vă reseteze 2FA.
 3. După 5 încercări greșite de autentificare, contul este blocat temporar (5 minute).
 4. Pentru un angajat care și-a pierdut telefonul: **Administrare → Utilizatori → utilizatorul → Resetează 2FA** (se închid și sesiunile).
 
@@ -60,7 +60,7 @@ Meniul din stânga se construiește după permisiunile fiecărui utilizator.
 
 | Grup | Pagini | Permisiune necesară |
 |---|---|---|
-| (principal) | **Astăzi**, **Calendar**, **Pacienți**, **Solicitări**, **Sarcini**, **Comenzi ochelari**, **Încasări**, **Rapoarte** | `appointments.view`, `patients.view`, `leads.view`, `tasks.manage`, `orders.view`, `payments.view`, `reports.view` |
+| (principal) | **Astăzi**, **Calendar**, **Pacienți**, **Solicitări**, **Sarcini**, **Rapoarte** | `appointments.view`, `patients.view`, `leads.view`, `tasks.manage`, `reports.view` |
 | **Planificare** | **Orare de lucru**, **Concedii și excepții** | `schedules.view` / `schedules.manage` |
 | **Comunicare** | **Jurnal mesaje**, **Campanii**, **Șabloane mesaje**, **Reguli de trimitere**, **Canale** | `communications.view_log`, `campaigns.view`, `communications.templates`, `integrations.manage` |
 | **Site** | **Pagini**, **Oferte**, **Imagini**, **Meniuri**, **Redirecționări**, **Date de contact** | `cms.edit`, `media.manage`, `cms.publish`, `seo.manage` |
@@ -117,6 +117,9 @@ Verificări automate: sistemul refuză intervale suprapuse, atenționează când
 
 Când salvați un orar care lasă programări viitoare în afara programului, **acestea nu se modifică automat**: apare lista **programări viitoare care nu mai încap în program**. Contactați pacienții și mutați/anulați programările din calendar.
 
+### Tipărirea programului
+Personalul poate tipări programarea unei zile, a unei săptămâni sau a unei luni din **Calendar → Tipărește programul** (PDF, pe locație și medic). Dreptul necesar este `appointments.view`, pe locațiile atribuite utilizatorului. Foaia conține numele și telefoanele pacienților; fiecare tipărire se înregistrează în jurnalul de securitate (acțiunea `calendar.printed`).
+
 ### Concedii și excepții (**Planificare → Concedii și excepții**)
 **Adaugă concediu sau excepție**:
 - **Tip**: *Indisponibil* (concediu, sărbătoare, închidere) sau *Program suplimentar*.
@@ -151,13 +154,12 @@ Introduceți **sărbătorile legale ale anului dinainte**, ca site-ul să nu ofe
 | Rol | Pentru cine | Diferențe esențiale |
 |---|---|---|
 | **Superadministrator** | administratorul platformei | totul, mai puțin datele clinice (se acordă explicit) |
-| **Administrator operațional** | conducere operativă | pacienți, programări, comenzi, mesaje, rapoarte, orare, nomenclatoare; fără utilizatori, sistem, CMS |
-| **Manager locație** | șef de locație | ca recepția, plus rapoarte financiare, restituiri, unire dosare, export, gestionarea orarelor locației |
-| **Recepție** | recepție | pacienți, programări, solicitări, sarcini, comenzi, încasări, mesaje; fără restituiri, rapoarte, arhivare/unire |
+| **Administrator operațional** | conducere operativă | pacienți, programări, mesaje, rapoarte, orare, nomenclatoare; fără utilizatori, sistem, CMS |
+| **Manager locație** | șef de locație | ca recepția, plus rapoarte, unire dosare, export, gestionarea orarelor locației |
+| **Recepție** | recepție | pacienți, programări, solicitări, sarcini, mesaje; fără rapoarte, arhivare/unire |
 | **Medic / Optometrist** | specialiști | agenda proprie, fișe medicale și prescripții **proprii** |
-| **Asistent** | asistenți | programări, pacienți (fără CNP), documente, comenzi |
+| **Asistent** | asistenți | programări, pacienți (fără CNP), documente |
 | **Marketing** | marketing | solicitări, campanii, CMS, SEO; vede contacte eligibile, **nu** dosare |
-| **Financiar** | contabilitate | încasări, restituiri, rapoarte financiare, fără conținut clinic |
 | **Editor site** | conținut site | pagini, imagini, SEO, traduceri; fără acces la pacienți |
 
 ### Roluri personalizate (**Administrare → Roluri**)
@@ -233,7 +235,7 @@ Dacă același text apare la mai multe chei, alegeți cheia corectă; modificare
    - Pentru Twilio și WhatsApp, copiați **adresa de notificare** afișată în ecranul contului în setările furnizorului. Site-ul trebuie să fie accesibil prin HTTPS, iar `APP_URL` trebuie să fie exact adresa publică.
    - La instalare, butonul de verificare SMTP testează doar conectarea, fără a trimite mesaje.
 2. **Șabloane mesaje**: textul pe limbă (RO/HU), cu variabile; **Previzualizare cu date fictive**. Pentru SMS vedeți numărul de caractere și segmente (diacriticele reduc segmentul de la 160 la 70 de caractere; există opțiunea **Trimite SMS-ul fără diacritice**). **WhatsApp acceptă doar șabloane aprobate de Meta**: completați **Numele șablonului aprobat de Meta** și urmăriți **Starea aprobării**; orice modificare a textului cere reaprobare.
-3. **Reguli de trimitere**: pentru fiecare tip de mesaj (*Cerere de programare primită*, *Confirmarea programării*, *Programare mutată*, *Programare anulată*, *Reminder programare*, *Comandă gata de ridicare*, *Rechemare la control*) alegeți **Activ**, **Canalele în ordine** (al doilea canal se folosește doar dacă primul a eșuat definitiv) și **cu câte ore înainte** pentru remindere.
+3. **Reguli de trimitere**: pentru fiecare tip de mesaj (*Cerere de programare primită*, *Confirmarea programării*, *Programare mutată*, *Programare anulată*, *Reminder programare*, *Rechemare la control*) alegeți **Activ**, **Canalele în ordine** (al doilea canal se folosește doar dacă primul a eșuat definitiv) și **cu câte ore înainte** pentru remindere.
    - **Interval de liniște**: remindere, rechemări și mesaje comerciale nu pleacă în acest interval; confirmările pleacă imediat.
    - **Maximum mesaje comerciale pe pacient în 7 zile**.
 4. În ecranul contului, folosiți **Trimite un mesaj de test**: introduceți **Destinatar pentru test** (propriul număr sau email). Se trimite un mesaj real doar către acel destinatar, iar rezultatul și „Ultimul test” se afișează. Faceți testul înainte de a activa reguli.
@@ -256,10 +258,10 @@ Pe un site de test, mesajele pleacă **doar** către adresele și numerele de te
 
 ## 10. Rapoarte
 
-**Rapoarte** necesită `reports.view`; datele financiare cer `reports.financial`; exportul cere `reports.export`.
+**Rapoarte** necesită `reports.view`; exportul cere `reports.export`.
 - **Filtre**: **De la / Până la**, perioade rapide (**Azi**, **7 zile**, **Luna aceasta**, **Luna trecută**, **Anul acesta**), **Data folosită** (*data consultației* sau *data creării programării*), **Comparație** (*perioada anterioară* sau *aceeași perioadă, anul trecut*), iar la **Mai multe filtre**: locații, medici, servicii, statusuri, surse, limbă, pacienți noi/reveniți.
 - **Filtre salvate**: dați un nume și salvați-le pentru reutilizare.
-- **File**: **Sinteză**, **Locații**, **Specialiști**, **Servicii**, **Locație × specialist**, **Grad de ocupare**, **Evoluție**, **Zile și ore**, **Financiar**, **Surse**, **Programări (detaliu)**. Apăsați pe un nume pentru detalii.
+- **File**: **Sinteză**, **Locații**, **Specialiști**, **Servicii**, **Locație × specialist**, **Grad de ocupare**, **Evoluție**, **Zile și ore**, **Surse**, **Programări (detaliu)**. Apăsați pe un nume pentru detalii.
 - **Export**: **XLSX**, **CSV**, **PDF**. Fișierele sunt private, se descarcă doar de cel care le-a cerut și se șterg după 7 zile. Exporturile se jurnalizează.
 - **Rapoarte trimise periodic**: abonări la rapoarte (necesită cronul activ).
 - Definițiile indicatorilor (rata anulărilor, a neprezentărilor, ocuparea etc.) sunt afișate sub cifre. **Pacienții distincți pe rânduri nu se adună.**
@@ -358,7 +360,7 @@ Dezactivați contul sau schimbați rolul și locațiile **în aceeași zi**; fol
 
 ## 14. Protecția datelor (rezumat pentru administrator)
 
-- Datele personale sunt prelucrate pentru programări, tratament, comenzi și comunicări operaționale. **Mesajele comerciale cer acord explicit**, pe canal, păstrat cu dată și sursă.
+- Datele personale sunt prelucrate pentru programări, tratament și comunicări operaționale. **Mesajele comerciale cer acord explicit**, pe canal, păstrat cu dată și sursă.
 - **Acces minim**: acordați roluri și locații strict necesare; revizuiți periodic.
 - **Fișele medicale, prescripțiile și CNP-urile sunt criptate** în baza de date; accesările lor se jurnalizează.
 - **Documentele private** ale pacienților nu sunt accesibile prin adresă publică; se descarcă numai prin aplicație.

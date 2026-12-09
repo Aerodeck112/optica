@@ -1,7 +1,7 @@
 # Ghid pentru personalul de la recepție
 
 Pentru cine: recepționeri, asistenți și manageri de locație care lucrează zilnic în CRM-ul **Optica Optofarm**.
-Ce găsiți aici: pașii exacți pentru programări, pacienți, solicitări, comenzi de ochelari și încasări, cu denumirile butoanelor așa cum apar pe ecran.
+Ce găsiți aici: pașii exacți pentru programări (inclusiv tipărirea programului), pacienți, solicitări și sarcini, cu denumirile butoanelor așa cum apar pe ecran.
 
 > **Meniul diferă de la o persoană la alta.** Vedeți doar ce permite rolul dumneavoastră și doar locațiile care v-au fost atribuite. Dacă lipsește un meniu sau o locație de care aveți nevoie, nu este o defecțiune: cereți administratorului să vă schimbe rolul sau locațiile.
 
@@ -22,12 +22,10 @@ Prima pagină arată **programările de azi** din locațiile dumneavoastră. Din
 | Meniu | La ce folosește |
 |---|---|
 | **Astăzi** | programările de azi |
-| **Calendar** | programări pe locație și medic: creare, mutare, anulare, statusuri, listă de așteptare |
+| **Calendar** | programări pe locație și medic: creare, mutare, anulare, statusuri, listă de așteptare, tipărirea programului |
 | **Pacienți** | căutare, pacient nou, dosar |
 | **Solicitări** | mesajele și cererile primite de pe site |
 | **Sarcini** | lucruri de făcut (apeluri, retrimiteri etc.) |
-| **Comenzi ochelari** | comenzi de la preluare până la predare |
-| **Încasări** | plăți și restituiri |
 | **Orare de lucru** | doar vizualizare: când lucrează fiecare medic |
 | **Jurnal mesaje** | ce mesaje au plecat către pacienți și cu ce rezultat |
 
@@ -94,6 +92,15 @@ Faceți clic pe programare. În panoul din dreapta vedeți: statusul, **Când**,
 - **Anulează programarea**: alegeți **Motivul anulării** (*La cererea pacientului*, *Pacientul nu a confirmat*, *La cererea clinicii*, *Specialist indisponibil*, *Programare dublă*, *Alt motiv*), adăugați **Detalii** și apăsați **Anulează**. Anularea rămâne în istoric, cu numele dumneavoastră.
 - **Pacienți în așteptare pentru acest interval**: în detaliile unei programări anulate, sistemul arată pacienții din lista de așteptare care s-ar potrivi cu intervalul eliberat. Apăsați **Programează** lângă numele lor.
 
+### Tipărirea programului
+Pentru a avea programările pe hârtie (la recepție, la cabinet sau pentru un medic):
+1. În **Calendar**, alegeți **Locația** și, dacă vreți, un **Specialist** (sau lăsați *Toți specialiștii*).
+2. Alegeți perioada cu butoanele **Zi**, **Săptămână** sau **Lună**, apoi ziua dorită. Se tipărește exact perioada afișată (în vizualizarea **Agendă** se tipărește ziua).
+3. Alegeți filtrul **Status**: *Programări active* (implicit), *Anulate și neprezentări* sau *Toate*.
+4. Apăsați **Tipărește programul**. Se deschide un PDF, într-o filă nouă, cu programările pe zile și pe medici: **Ora**, **Pacient** (cu codul), **Telefon**, **Serviciu** și **Status**. Din PDF folosiți tipărirea browserului (Ctrl+P) sau salvați fișierul.
+
+Foaia tipărită conține **numele și telefoanele pacienților**. Păstrați-o în clinică și distrugeți-o după utilizare. Fiecare tipărire se înregistrează în jurnalul de securitate (cine, când, ce locație).
+
 ### Cererile de pe site
 Programările făcute de pacienți pe site apar în calendar ca **În așteptare** (dacă locația cere confirmarea recepției) sau direct **Confirmate** (dacă locația are confirmare automată).
 1. Deschideți programarea **În așteptare**.
@@ -129,8 +136,6 @@ Filele dosarului (vedeți doar cele permise rolului dumneavoastră):
 |---|---|
 | **Date personale** | datele administrative, familia, reprezentantul legal |
 | **Programări și vizite** | programările și vizitele efectuate |
-| **Comenzi** | comenzile de ochelari ale pacientului |
-| **Financiar** | servicii efectuate, încasări, sold |
 | **Documente** | fișiere private ale pacientului |
 | **Comunicări** | mesajele trimise pacientului |
 | **Consimțăminte** | acordurile pentru mesaje comerciale |
@@ -158,7 +163,7 @@ Fișierul este privat și se descarcă numai prin aplicație (**Descarcă**); fi
 Fila **Consimțăminte** arată, pe canale (**Email**, **SMS**, **WhatsApp**), dacă pacientul a **Acordat**, **Refuzat / retras** sau nu a dat acord pentru mesaje comerciale.
 - **Înregistrează acordul** doar dacă pacientul l-a dat **explicit**.
 - **Înregistrează retragerea** dacă pacientul cere să nu mai primească mesaje.
-- Acordul comercial **nu este o condiție** pentru programare. Mesajele despre programări și comenzi se trimit oricum.
+- Acordul comercial **nu este o condiție** pentru programare. Mesajele despre programări se trimit oricum.
 
 ### Duplicate și arhivare
 Recepția nu unește și nu arhivează dosare. Dacă găsiți **același pacient în două dosare**, notați codurile (de exemplu din fila **Sarcini**, ca sarcină administrativă) și anunțați managerul de locație sau administratorul. Unirea păstrează programările, comenzile și documentele într-un singur dosar.
@@ -193,63 +198,9 @@ Răspundeți cât mai repede, mai ales la **Cerere de programare**.
 
 ---
 
-## 6. Comenzi de ochelari
+## 6. Mesaje către pacienți
 
-### Comandă nouă
-1. **Comenzi ochelari** → **Comandă nouă**.
-2. **Caută pacientul** și alegeți-l.
-3. Stabiliți **Responsabilul** și **Termenul estimat**.
-4. Dacă există, legați **Prescripția** și **Consultația**. Valorile prescripției le văd doar cei autorizați.
-5. La **Articole**, **Adaugă un articol**: **Tip** (*Ramă*, *Lentile*, *Tratament*, *Lentile de contact*, *Serviciu*, *Altele*), **Descriere**, **Cant.**, **Preț unitar (lei)**. Vedeți **Total**, **Încasat** și **Sold**.
-6. **Observații administrative**: fără date medicale.
-7. **Salvează comanda**.
-
-Nu puteți salva o comandă fără cel puțin un articol, iar **totalul nu poate fi mai mic decât suma deja încasată** (faceți întâi o restituire, dacă e cazul).
-
-### Statusurile comenzii
-**Comandă nouă** → **La laborator** / **În lucru** → **Control calitate** → **Gata de ridicare** → **Predată**. **Anulat** se poate alege din orice status, cu o **Notă obligatorie**.
-- Folosiți **Schimbă statusul** și, la nevoie, o notă. Sistemul permite doar trecerile logice.
-- Comenzile cu termen depășit sunt marcate **Întârziată**; filtrați **Doar întârziate** și **Deschise**.
-- Când comanda devine **Gata de ridicare**, pacientul primește un mesaj **doar dacă** regula „Comandă gata de ridicare” este activă și canalul este configurat (decide administratorul).
-
-### Predarea
-1. Verificați **Sold**.
-2. Dacă soldul nu este zero, **încasați diferența** (vezi secțiunea 7) sau bifați **Predau cu sold restant (se notează în istoric)**.
-3. Treceți comanda la **Predată**.
-4. Tipăriți **Document de predare** și cereți **semnătura** pacientului.
-
-O comandă **Predată** sau **Anulată** nu se mai modifică. Dacă între timp cineva a modificat comanda, vedeți mesajul „Comanda a fost modificată între timp de altcineva. Reîncărcați pagina.”
-
----
-
-## 7. Încasări
-
-Pagina **Încasări** arată situația pe perioadă (**De la / Până la**): **Total pe metode**, **Încasat net**, valoarea serviciilor și a comenzilor predate. Încasările se înregistrează din **dosarul pacientului** (fila **Financiar**) sau din **comandă**.
-
-### Încasare
-1. Apăsați **Încasează**.
-2. **Suma (lei)**: scrieți ca `123,45`.
-3. **Metoda**: *Numerar*, *Card*, *Transfer bancar*, *Voucher*, *Altă metodă*.
-4. **Referință (nr. bon, tranzacție)** și **Notă**, dacă e cazul.
-5. Salvați. O încasare înainte de predare apare ca **avans**.
-
-Suma nu poate depăși soldul: „Suma depășește soldul de …”.
-
-### Servicii efectuate
-În fila **Financiar**, **Adaugă serviciu efectuat** (**Serviciul**, **Programarea**, **Data**) pentru ca valoarea serviciului să apară în sold.
-
-### Corecturi
-- **Ați greșit suma sau metoda?** Recepția **nu poate anula** o încasare și nici nu poate face **restituiri**: ambele cer dreptul de restituire, pe care îl au managerul de locație și financiarul. Anunțați-l pe unul dintre ei, cu numărul comenzii și suma.
-- Când o încasare se anulează (**Anulează înregistrarea**, cu **motiv**), înregistrarea **rămâne în jurnal**, marcată „Anulată”; nu se șterge nimic.
-- Dacă un serviciu efectuat are încasări, acestea se restituie înainte ca serviciul să poată fi anulat.
-
-> **Important:** documentele din CRM **nu sunt documente fiscale**. Bonul fiscal sau factura se emit separat, din sistemul fiscal al firmei.
-
----
-
-## 8. Mesaje către pacienți
-
-**Jurnal mesaje** arată fiecare mesaj trimis: destinatar, canal (**Email**, **SMS**, **WhatsApp**), tip (confirmare, reminder, comandă gata etc.) și status:
+**Jurnal mesaje** arată fiecare mesaj trimis: destinatar, canal (**Email**, **SMS**, **WhatsApp**), tip (confirmare, reminder, rechemare etc.) și status:
 
 | Status | Ce să faceți |
 |---|---|
@@ -268,7 +219,7 @@ Alte lucruri utile:
 
 ---
 
-## 9. Situații frecvente
+## 7. Situații frecvente
 
 | Situație | Ce faceți |
 |---|---|
@@ -278,7 +229,6 @@ Alte lucruri utile:
 | Medicul a plecat în concediu | administratorul înregistrează concediul; programările afectate apar într-o listă și **nu se mută automat**: contactați pacienții și mutați/anulați din calendar |
 | Pacientul nu a venit | **Neprezentat** (se poate reveni la **Confirmată** dacă a fost o greșeală) |
 | Am anulat din greșeală | o programare **Anulată** nu se redeschide: creați una nouă |
-| Mesajul „Comanda a fost modificată între timp” | reîncărcați pagina și refaceți modificarea |
 | Mesaj „Nu aveți acces la nicio locație” | cereți administratorului să vă atribuie locația |
 | Mi-am uitat parola | **Ați uitat parola?** pe pagina de autentificare |
 | Am pierdut telefonul cu codurile 2FA | administratorul vă poate reseta 2FA |
@@ -287,13 +237,12 @@ Alte lucruri utile:
 
 ---
 
-## 10. Fișă rapidă
+## 8. Fișă rapidă
 
 **Programare nouă:** Calendar → clic pe interval liber → pacient (căutați întâi!) → serviciu → **Creează programarea**.
 **Sosit:** clic pe programare → **Marchează sosit**.
 **Mutare:** trageți programarea sau **Mută**. **Anulare:** **Anulează programarea** + motiv.
 **Cerere de pe site:** programare **În așteptare** → **Confirmă** în 24 de ore.
 **Pacient nou:** căutați → **Pacient nou** → verificați duplicatele.
-**Comandă:** Comenzi ochelari → **Comandă nouă** → articole → statusuri → **Predată** (încasați soldul).
-**Încasare:** **Încasează** → sumă, metodă → salvați. Nu este bon fiscal.
+**Tipărirea programului:** Calendar → alegeți locația, medicul și ziua/săptămâna/luna → **Tipărește programul**.
 **Regula de aur:** fără date medicale în note, fără parole împărțite, **Ieșire** la plecare.

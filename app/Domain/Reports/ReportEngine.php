@@ -7,9 +7,6 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\AppointmentEvent;
 use App\Models\Lead;
-use App\Models\Order;
-use App\Models\Payment;
-use App\Models\ServiceCharge;
 use App\Models\User;
 use App\Models\Visit;
 use App\Support\Access\AccessControl;
@@ -256,38 +253,6 @@ class ReportEngine
         }
 
         return $total;
-    }
-
-    /**
-     * Money (RAP-03, FIN-02): value of services and delivered orders, money received, advances,
-     * refunds and open balances, each shown on its own.
-     */
-    public function financial(ReportFilters $f, User $user): array
-    {
-        $allowed = $this->allowedLocations($user, 'reports.financial');
-        $scope = fn ($q) => $q->when($allowed !== null, fn ($q) => $q->whereIn('location_id', $allowed))
-            ->when($f->locationIds, fn ($q) => $q->whereIn('location_id', $f->locationIds));
-        [$from, $to] = $f->utcRange();
-        $payments = Payment::query()->tap($scope)->valid()->whereBetween('received_at', [$from, $to]);
-
-        $openOrders = Order::query()->tap($scope)->whereNotIn('status', ['cancelled'])->get(['id', 'total_cents']);
-        $paidByOrder = Payment::valid()->where('payable_type', 'order')->whereIn('payable_id', $openOrders->pluck('id'))
-            ->selectRaw("payable_id, sum(case when type = 'refund' then -amount_cents else amount_cents end) as paid")->groupBy('payable_id')->pluck('paid', 'payable_id');
-        $outstanding = $openOrders->sum(fn ($o) => max(0, $o->total_cents - (int) ($paidByOrder[$o->id] ?? 0)));
-        $charges = ServiceCharge::query()->tap($scope)->valid()->get(['id', 'amount_cents']);
-        $paidByCharge = Payment::valid()->where('payable_type', 'service_charge')->whereIn('payable_id', $charges->pluck('id'))
-            ->selectRaw("payable_id, sum(case when type = 'refund' then -amount_cents else amount_cents end) as paid")->groupBy('payable_id')->pluck('paid', 'payable_id');
-        $outstanding += $charges->sum(fn ($c) => max(0, $c->amount_cents - (int) ($paidByCharge[$c->id] ?? 0)));
-
-        return [
-            'services_value' => (int) ServiceCharge::query()->tap($scope)->valid()->whereBetween('performed_on', [$f->from->toDateString(), $f->to->toDateString()])->sum('amount_cents'),
-            'orders_value' => (int) Order::query()->tap($scope)->where('status', 'delivered')->whereBetween('delivered_at', [$from, $to])->sum('total_cents'),
-            'received' => (int) (clone $payments)->where('type', 'payment')->sum('amount_cents'),
-            'advances' => (int) (clone $payments)->where('type', 'payment')->where('is_advance', true)->sum('amount_cents'),
-            'refunds' => (int) (clone $payments)->where('type', 'refund')->sum('amount_cents'),
-            'by_method' => (clone $payments)->selectRaw("method, sum(case when type = 'refund' then -amount_cents else amount_cents end) as net")->groupBy('method')->pluck('net', 'method')->map(fn ($v) => (int) $v)->all(),
-            'outstanding_now' => $outstanding,
-        ];
     }
 
     /** Sources and lead conversions; a missing source stays visible as such. */

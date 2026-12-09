@@ -52,7 +52,7 @@ class SendScheduledReports extends Command
     private function send(ReportSubscription $s, CarbonImmutable $today, ReportTables $tables, ReportWriter $writer, ReportFilterDescriber $describer, ChannelRegistry $channels): string
     {
         $user = $s->creator;
-        if (! $user || ! $user->can('reports.export') || (in_array($s->report, ReportTables::FINANCIAL, true) && ! $user->can('reports.financial'))) {
+        if (! $user || ! $user->can('reports.export')) {
             return 'forbidden';
         }
         $account = $channels->accountFor('email', null);

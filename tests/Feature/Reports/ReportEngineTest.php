@@ -2,9 +2,6 @@
 
 namespace Tests\Feature\Reports;
 
-use App\Domain\Finance\ChargeService;
-use App\Domain\Finance\Ledger;
-use App\Domain\Orders\OrderService;
 use App\Domain\Reports\ReportEngine;
 use App\Domain\Reports\ReportFilters;
 use App\Models\Appointment;
@@ -129,28 +126,5 @@ class ReportEngineTest extends TestCase
 
         $rows = app(ReportEngine::class)->occupancy($this->filters(['from' => '2026-11-02', 'to' => '2026-11-08']), $this->staff('superadmin', ['all_locations' => true]));
         $this->assertSame([['location_id' => $location->id, 'specialist_id' => $doctor->id, 'available' => 240, 'booked' => 30, 'rate' => 12.5]], $rows);
-    }
-
-    public function test_financial_figures_are_kept_apart(): void
-    {
-        $location = $this->makeLocation();
-        $patient = $this->makePatient();
-        $user = $this->staff('location_manager', [], [$location->id]);
-        $this->travelTo(CarbonImmutable::parse('2026-11-10 12:00', self::TZ));
-        $charge = app(ChargeService::class)->record($patient, $location->id, 'Consultație', 20000, '2026-11-10', $user);
-        $order = app(OrderService::class)->create($patient, ['location_id' => $location->id], [['kind' => 'frame', 'description' => 'Ramă', 'quantity' => 1, 'unit_price_cents' => 50000]], $user);
-        $ledger = app(Ledger::class);
-        $ledger->recordPayment($charge, 20000, 'card', $user);
-        $ledger->recordPayment($order, 10000, 'cash', $user);
-        $ledger->recordRefund($charge, 5000, 'card', $user, 'Reducere');
-
-        $money = app(ReportEngine::class)->financial($this->filters(), $user);
-        $this->assertSame(20000, $money['services_value']);
-        $this->assertSame(0, $money['orders_value']);
-        $this->assertSame(30000, $money['received']);
-        $this->assertSame(10000, $money['advances']);
-        $this->assertSame(5000, $money['refunds']);
-        $this->assertSame(['card' => 15000, 'cash' => 10000], $money['by_method']);
-        $this->assertSame(40000 + 5000, $money['outstanding_now']);
     }
 }
