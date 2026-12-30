@@ -9,6 +9,7 @@ Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Vers
 - „Vizite efectuate” din dosar și indicatorii bazați pe vizite din rapoarte (vizite, pacienți unici, rata neprezentărilor, durata vizitei).
 
 ### Modificat
+- Cheia de semnare nr. 3 este de încredere (`resources/update-keys.txt`). Pe instalările mai vechi de rc5 se adaugă în `.env`: `UPDATE_PUBLIC_KEYS=<cheia publică nr. 3>`.
 - Fila **Programări și vizite** se numește acum **Programări**; filtrul **Anulate și neprezentări** se numește **Anulate**.
 - Foaia tipărită are coloana Status doar la filtrele *Anulate* și *Toate*.
 - Ghidurile nu mai descriu sarcinile și stările de prezență.
