@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             SiteContentSeeder::class,
+            ClinicProgramSeeder::class,
             CmsContentSeeder::class,
             ClinicalTemplateSeeder::class,
             MessageTemplateSeeder::class,

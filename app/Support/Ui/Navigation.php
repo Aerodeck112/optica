@@ -28,6 +28,7 @@ class Navigation
                 'label' => 'crm.nav.group_planning',
                 'items' => [
                     ['label' => 'crm.nav.schedules', 'route' => 'admin.schedules.index', 'active' => 'admin.schedules.*', 'can' => 'schedules.view'],
+                    ['label' => 'crm.nav.weekly_program', 'route' => 'admin.weekly-program', 'active' => 'admin.weekly-program', 'can' => 'schedules.manage'],
                     ['label' => 'crm.nav.exceptions', 'route' => 'admin.exceptions.index', 'active' => 'admin.exceptions.*', 'can' => 'schedules.manage'],
                 ],
             ],

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class LocationSpecialist extends Pivot
@@ -19,5 +20,15 @@ class LocationSpecialist extends Pivot
             'online_paused' => 'boolean',
             'notify_on_online_booking' => 'boolean',
         ];
+    }
+
+    public function specialist(): BelongsTo
+    {
+        return $this->belongsTo(Specialist::class);
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(Location::class);
     }
 }

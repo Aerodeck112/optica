@@ -101,7 +101,7 @@ class ScheduleEditor extends Component
             'segment' => $type,
             'start_time' => $last['end_time'] ?? '09:00',
             'end_time' => $last ? min('23:59', CarbonImmutable::createFromFormat('H:i', $last['end_time'])->addHours(3)->format('H:i')) : '13:00',
-            'slot_minutes' => 15,
+            'slot_minutes' => (int) (Location::whereKey($this->location_id)->value('slot_minutes') ?: 15),
             'online_enabled' => true,
             'service_ids' => [],
             'resource_id' => null,

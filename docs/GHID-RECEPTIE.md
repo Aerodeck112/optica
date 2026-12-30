@@ -25,7 +25,7 @@ Prima pagină arată **programările de azi** din locațiile dumneavoastră. Din
 | **Calendar** | programări pe locație și medic: creare, mutare, anulare, confirmarea cererilor de pe site, listă de așteptare, tipărirea programului |
 | **Pacienți** | căutare, pacient nou, dosar |
 | **Solicitări** | mesajele și cererile primite de pe site |
-| **Orare de lucru** | doar vizualizare: când lucrează fiecare medic |
+| **Orare de lucru** | doar vizualizare: când lucrează fiecare medic (programul unei săptămâni îl actualizează administratorul sau managerul) |
 | **Jurnal mesaje** | ce mesaje au plecat către pacienți și cu ce rezultat |
 
 ### Reguli de bază

@@ -176,6 +176,12 @@ Format: fiecare decizie are ID, context, decizie, motiv și dacă este reversibi
 - Dosarul pacientului nu mai arată „Vizite efectuate” (fila se numește acum **Programări**); rapoartele nu mai arată vizitele, pacienții unici din vizite, rata neprezentărilor și durata vizitei, care ar fi rămas goale. Foaia tipărită are coloana Status doar la filtrele *Anulate* și *Toate*.
 - Programările create de recepție sunt confirmate imediat; cele online rămân în așteptare până la confirmare, dacă locația cere confirmarea manuală. Cu confirmare automată pe locație, nu mai e nevoie de nicio acțiune.
 
+### D-031 Pasul de programare pe locație, program săptămânal și programul medicilor
+- Pasul de programare (distanța dintre ore în calendar și pe site) se setează pe locație: **20 de minute**, iar la **Piața Republicii 30**. Un interval din orar poate avea alt pas; fără pas propriu se aplică cel al locației.
+- La Piața Republicii medicul își schimbă programul de la o săptămână la alta (predă și operează). Ecranul **Planificare → Program săptămânal** permite scrierea manuală a orelor, pe locație și săptămână. Se păstrează ca orar marcat „săptămânal” (`schedules.is_weekly`), valabil luni–duminică, care **înlocuiește** orarul de bază doar în acea săptămână; săptămâna următoare revine singur la cel de bază. Nu apare în lista Orare de lucru.
+- Programul de bază al medicilor de la Doja, Fortuna, Reghin și Piața Trandafirilor, comunicat de clinică, este încărcat (idempotent, fără suprascriere) de `ClinicProgram` (migrare + seeder la instalare). Medicii nu sunt publicați pe site, programarea online rămâne oprită, iar serviciile lor nu sunt atribuite (nu au fost comunicate). Celulele „alternativ” de pe afișul Trandafirilor și programele Poștei și Republicii nu sunt încărcate.
+- Dr. Baricz (Doja) = Baricz Anna (Fortuna, Trandafirilor); Dr. Zait (Doja) = Zait Natalia (Trandafirilor): o singură persoană cu program în mai multe locații. Tipuri: optometriști Bódi Ildikó, Dan Laura, Jeremiás Zoltán, Jeremiás László; ceilalți, oftalmologi (de confirmat pentru Ormenișan Delia).
+
 ## Neconcordanțe constatate în surse – rezolvate de beneficiar (17.10.2026)
 
 | # | Constatare | Decizia beneficiarului | Aplicare |

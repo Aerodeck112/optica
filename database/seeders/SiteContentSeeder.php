@@ -24,7 +24,7 @@ class SiteContentSeeder extends Seeder
             if ($location->exists) {
                 continue;
             }
-            $location->fill($data + ['sort_order' => $i + 1, 'is_active' => true, 'is_public' => true, 'online_booking_enabled' => true]);
+            $location->fill($data + ['slot_minutes' => $data['code'] === 'tgm-republicii-5' ? 30 : 20, 'sort_order' => $i + 1, 'is_active' => true, 'is_public' => true, 'online_booking_enabled' => true]);
             $location->published_content = $location->content;
             $location->published_at = now();
             $location->save();

@@ -27,6 +27,7 @@ use App\Livewire\Admin\RoleEditor;
 use App\Livewire\Admin\RoleIndex;
 use App\Livewire\Admin\ScheduleEditor;
 use App\Livewire\Admin\ScheduleIndex;
+use App\Livewire\Admin\WeeklyProgram;
 use App\Livewire\Admin\ServiceEditor;
 use App\Livewire\Admin\ServiceIndex;
 use App\Livewire\Admin\SpecialistEditor;
@@ -157,6 +158,7 @@ Route::prefix('admin')->name('admin.')->middleware(['staff.locale', 'auth', 'act
     Route::livewire('schedules', ScheduleIndex::class)->name('schedules.index');
     Route::livewire('schedules/create', ScheduleEditor::class)->name('schedules.create');
     Route::livewire('schedules/{schedule}', ScheduleEditor::class)->name('schedules.edit');
+    Route::livewire('weekly-program', WeeklyProgram::class)->name('weekly-program');
     Route::livewire('exceptions', ExceptionIndex::class)->name('exceptions.index');
     Route::livewire('users', UserIndex::class)->name('users.index');
     Route::livewire('users/create', UserEditor::class)->name('users.create');

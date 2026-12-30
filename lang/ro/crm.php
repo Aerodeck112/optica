@@ -19,6 +19,7 @@ return [
         'reports' => 'Rapoarte',
         'group_planning' => 'Planificare',
         'schedules' => 'Orare de lucru',
+        'weekly_program' => 'Program săptămânal',
         'exceptions' => 'Concedii și excepții',
         'group_communication' => 'Comunicare',
         'messages' => 'Jurnal mesaje',
@@ -80,6 +81,7 @@ return [
         'is_active' => 'Activ',
         'is_public' => 'Afișat pe site',
         'confirmation_mode' => 'Confirmarea programărilor online',
+        'slot_minutes' => 'Pasul de programare (minute)',
         'code' => 'Cod intern',
         'sort_order' => 'Ordine de afișare',
         'type' => 'Tip',
@@ -150,6 +152,7 @@ return [
         'active_hint' => 'O locație inactivă nu mai primește programări.',
         'public_hint' => 'Afișează locația pe site, după publicare.',
         'online_hint' => 'Permite programări de pe site în această locație.',
+        'slot_hint' => 'Distanța dintre orele de programare din calendar și de pe site (de exemplu 20). Un interval din orar poate avea alt pas.',
         'confirmation' => [
             'reception' => 'Recepția confirmă fiecare cerere',
             'automatic' => 'Confirmare automată',

@@ -2,6 +2,12 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Versiunile urmează SemVer.
 
+## [0.6.0-rc6] – 2026-12-31
+### Adăugat
+- **Planificare → Program săptămânal**: orele medicilor se scriu de mână pentru o singură săptămână (înlocuiesc orarul de bază doar în acea săptămână), cu „Copiază din săptămâna trecută” și „Revino la orarul de bază” (D-031).
+- **Pasul de programare pe locație**: 20 de minute, 30 la Piața Republicii; se setează în **Administrare → Locații**.
+- Programul de bază al medicilor de la Doja, Fortuna, Reghin și Piața Trandafirilor, încărcat o singură dată (nu suprascrie nimic existent).
+
 ## [0.6.0-rc5] – 2026-12-30
 ### Eliminat
 - **Sarcini**: ecranul, fila din dosarul pacientului, secțiunea din solicitări și permisiunea `tasks.manage` (D-030). Migrarea șterge tabelul.

@@ -38,6 +38,8 @@ class LocationEditor extends Component
 
     public string $confirmation_mode = 'reception';
 
+    public int $slot_minutes = 20;
+
     public int $sort_order = 0;
 
     public array $content = [];
@@ -60,6 +62,7 @@ class LocationEditor extends Component
             $this->fill($this->location->only([
                 'code', 'city', 'address', 'is_active', 'is_public', 'online_booking_enabled', 'confirmation_mode', 'sort_order',
             ]));
+            $this->slot_minutes = (int) ($this->location->slot_minutes ?: 20);
             $this->phone = (string) $this->location->phone;
             $this->email = (string) $this->location->email;
             $this->latitude = $this->location->latitude !== null ? (string) $this->location->latitude : null;
@@ -82,6 +85,7 @@ class LocationEditor extends Component
             'online_booking_enabled' => ['boolean'],
             'confirmation_mode' => ['required', Rule::in(['reception', 'automatic'])],
             'sort_order' => ['integer', 'min:0', 'max:9999'],
+            'slot_minutes' => ['required', 'integer', 'min:5', 'max:120'],
             'hours.*.closed' => ['boolean'],
             'hours.*.open' => ['required_if:hours.*.closed,false', 'nullable', 'date_format:H:i'],
             'hours.*.close' => ['required_if:hours.*.closed,false', 'nullable', 'date_format:H:i'],
@@ -120,6 +124,7 @@ class LocationEditor extends Component
             'is_public' => $data['is_public'],
             'online_booking_enabled' => $data['online_booking_enabled'],
             'confirmation_mode' => $data['confirmation_mode'],
+            'slot_minutes' => $data['slot_minutes'],
             'sort_order' => $data['sort_order'],
             'content' => $this->content,
             'opening_hours' => collect($this->hours)->map(fn ($h) => $h['closed'] ? [] : [[$h['open'], $h['close']]])->all(),

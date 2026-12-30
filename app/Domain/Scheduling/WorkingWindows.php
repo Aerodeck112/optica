@@ -2,6 +2,7 @@
 
 namespace App\Domain\Scheduling;
 
+use App\Models\Location;
 use App\Models\Offering;
 use App\Models\Schedule;
 use App\Models\ScheduleException;
@@ -69,9 +70,11 @@ class WorkingWindows
             ->whereDate('ends_on', '>=', $from->toDateString())
             ->get();
 
+        $locationStep = Location::whereKey($locationId)->value('slot_minutes');
+
         $result = [];
         for ($day = $from; $day <= $to; $day = $day->addDay()) {
-            $result[$day->toDateString()] = $this->windowsForDay($day, $serviceId, $schedules, $exceptions, $onlineOnly);
+            $result[$day->toDateString()] = $this->windowsForDay($day, $serviceId, $schedules, $exceptions, $onlineOnly, $locationStep ? (int) $locationStep : null);
         }
 
         return $result;
@@ -84,15 +87,18 @@ class WorkingWindows
     }
 
     /** @return list<Interval> */
-    private function windowsForDay(CarbonImmutable $day, ?int $serviceId, Collection $schedules, Collection $exceptions, bool $onlineOnly): array
+    private function windowsForDay(CarbonImmutable $day, ?int $serviceId, Collection $schedules, Collection $exceptions, bool $onlineOnly, ?int $locationStep = null): array
     {
         $date = $day->toDateString();
         $windows = [];
 
-        foreach ($schedules as $schedule) {
-            if ($schedule->valid_from->toDateString() > $date || ($schedule->valid_to && $schedule->valid_to->toDateString() < $date)) {
-                continue;
-            }
+        $current = $schedules->filter(fn (Schedule $s) => $s->valid_from->toDateString() <= $date && (! $s->valid_to || $s->valid_to->toDateString() >= $date));
+        // A weekly program replaces the basic schedule for the days it covers.
+        if ($current->contains(fn (Schedule $s) => $s->is_weekly)) {
+            $current = $current->filter(fn (Schedule $s) => $s->is_weekly);
+        }
+
+        foreach ($current as $schedule) {
             $cycleWeek = $this->cycleWeek($schedule, $day);
             foreach ($schedule->segments as $segment) {
                 if ((int) $segment->weekday !== $day->dayOfWeekIso || (int) $segment->cycle_week !== $cycleWeek) {
@@ -102,7 +108,7 @@ class WorkingWindows
                     continue;
                 }
                 $windows[] = $this->localInterval($date, $segment->start_time, $segment->end_time, [
-                    'slot_minutes' => $segment->slot_minutes,
+                    'slot_minutes' => $segment->slot_minutes ?: $locationStep,
                     'online' => (bool) $segment->online_enabled,
                     'resource_id' => $segment->resource_id,
                     'segment_id' => $segment->id,
@@ -132,7 +138,7 @@ class WorkingWindows
                 continue;
             }
             $windows[] = $this->localInterval($date, $exception->start_time, $exception->end_time, [
-                'slot_minutes' => null,
+                'slot_minutes' => $locationStep,
                 'online' => (bool) $exception->online_enabled,
                 'resource_id' => null,
                 'segment_id' => null,

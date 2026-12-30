@@ -61,7 +61,7 @@ Meniul din stânga se construiește după permisiunile fiecărui utilizator.
 | Grup | Pagini | Permisiune necesară |
 |---|---|---|
 | (principal) | **Astăzi**, **Calendar**, **Pacienți**, **Solicitări**, **Rapoarte** | `appointments.view`, `patients.view`, `leads.view`, `reports.view` |
-| **Planificare** | **Orare de lucru**, **Concedii și excepții** | `schedules.view` / `schedules.manage` |
+| **Planificare** | **Orare de lucru**, **Program săptămânal**, **Concedii și excepții** | `schedules.view` / `schedules.manage` |
 | **Comunicare** | **Jurnal mesaje**, **Campanii**, **Șabloane mesaje**, **Reguli de trimitere**, **Canale** | `communications.view_log`, `campaigns.view`, `communications.templates`, `integrations.manage` |
 | **Site** | **Pagini**, **Oferte**, **Imagini**, **Meniuri**, **Redirecționări**, **Date de contact** | `cms.edit`, `media.manage`, `cms.publish`, `seo.manage` |
 | **Administrare** | **Locații**, **Medici și optometriști**, **Servicii**, **Utilizatori**, **Roluri**, **Șabloane de fișă**, **Traduceri** | `catalog.manage`, `users.view`, `roles.manage`, `medical_records.templates`, `translations.edit` |
@@ -80,6 +80,7 @@ Meniul din stânga se construiește după permisiunile fiecărui utilizator.
   - **Activă**: o locație inactivă nu mai primește programări.
   - **Pe site**: apare pe site după publicare.
   - **Programare online**: permite programări de pe site.
+  - **Pasul de programare (minute)**: distanța dintre orele de programare din calendar și de pe site. Acum este **20 de minute** în toate locațiile și **30 de minute la Piața Republicii**. Un interval din orar poate avea, dacă e nevoie, alt pas.
   - **Confirmare**: *Recepția confirmă fiecare cerere* sau *Confirmare automată*. Cu confirmare manuală, cererile online apar **În așteptare** în calendar și expiră dacă nu sunt confirmate în **24 de ore** (valoarea se poate schimba în `.env`: `BOOKING_PENDING_EXPIRY_HOURS`).
 - **Șterge locația**: dispare de pe site și din programările noi; istoricul rămâne. Dacă există programări viitoare, ștergerea este blocată până le mutați sau le anulați.
 
@@ -116,6 +117,19 @@ Se gestionează **în pagina fiecărei locații** (**Administrare → Locații �
 Verificări automate: sistemul refuză intervale suprapuse, atenționează când specialistul are program în alte locații în aceeași zi și arată că **fără orar, medicul nu poate fi programat**.
 
 Când salvați un orar care lasă programări viitoare în afara programului, **acestea nu se modifică automat**: apare lista **programări viitoare care nu mai încap în program**. Contactați pacienții și mutați/anulați programările din calendar.
+
+### Programul medicilor încărcat de la început
+Orarul de bază al medicilor de la **Str. Gheorghe Doja**, **Fortuna**, **Reghin** și **Piața Trandafirilor** a fost introdus după programul comunicat de clinică. Medicii apar în **Medici și optometriști** (nepublicați pe site), iar orarele în **Orare de lucru** (denumite *Program de bază*). Pentru ca un medic să poată fi programat mai trebuie făcute două lucruri, pentru că serviciile lui nu au fost comunicate: bifați serviciile oferite în **Medici și optometriști → Servicii și durate** și, dacă doriți programare online, activați-o. Programul de la **Poștei** și de la **Piața Republicii** se introduce separat. Pe afișul de la Piața Trandafirilor, celulele marcate „alternativ” (Bódi Ildikó și Dr. Petrea Alexandra, miercuri) nu au fost încărcate: le introduceți din **Program săptămânal**.
+
+### Program săptămânal (**Planificare → Program săptămânal**)
+Pentru medicii al căror program se schimbă de la o săptămână la alta (de exemplu la Piața Republicii), orele se scriu de mână, pentru o singură săptămână:
+1. Alegeți **Locația** și săptămâna (data oricărei zile din ea; săgețile ‹ › trec la săptămâna anterioară sau următoare).
+2. Pentru fiecare medic și zi scrieți orele: `9-12`, `09:00-12:00` sau mai multe intervale cu virgulă (`9-12, 14-16`). O celulă goală înseamnă zi liberă.
+3. **Copiază din săptămâna trecută** pornește de la programul săptămânii anterioare (nu salvează nimic); **Renunță la modificări** reîncarcă programul în vigoare.
+4. **Salvează săptămâna**. Programul scris aici înlocuiește orarul de bază **doar în acea săptămână**; săptămâna următoare revine singur la orarul de bază (dacă nu scrieți un alt program). Medicii cu program special sunt marcați **program special**.
+5. **Revino la orarul de bază pentru această săptămână** șterge programul special al săptămânii.
+
+Calendarul și programarea online folosesc imediat noile ore, cu pasul locației (20 sau 30 de minute). Dacă există deja programări în afara noului program, ele nu se modifică: apare un mesaj cu numărul lor, iar ele trebuie verificate în calendar. Ecranul cere dreptul `schedules.manage` (administrator, manager de locație), pe locațiile atribuite.
 
 ### Tipărirea programului
 Personalul poate tipări programarea unei zile, a unei săptămâni sau a unei luni din **Calendar → Tipărește programul** (PDF, pe locație și medic). Dreptul necesar este `appointments.view`, pe locațiile atribuite utilizatorului. Foaia conține numele și telefoanele pacienților; fiecare tipărire se înregistrează în jurnalul de securitate (acțiunea `calendar.printed`).

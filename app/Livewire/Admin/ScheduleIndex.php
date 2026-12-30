@@ -31,6 +31,7 @@ class ScheduleIndex extends Component
             ->when($allowed !== null, fn ($q) => $q->whereIn('location_id', $allowed))
             ->when($this->specialist, fn ($q) => $q->where('specialist_id', $this->specialist))
             ->when($this->location, fn ($q) => $q->where('location_id', $this->location))
+            ->where('is_weekly', false)
             ->orderByDesc('is_active')->orderByDesc('valid_from')
             ->get();
 

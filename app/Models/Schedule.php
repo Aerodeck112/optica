@@ -17,6 +17,7 @@ class Schedule extends Model
             'valid_to' => 'date',
             'cycle_anchor_date' => 'date',
             'is_active' => 'boolean',
+            'is_weekly' => 'boolean',
         ];
     }
 

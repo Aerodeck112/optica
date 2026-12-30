@@ -69,6 +69,7 @@
                         <option value="automatic">{{ __('crm.locations.confirmation.automatic') }}</option>
                     </select>
                 </div>
+                <x-admin.text model="slot_minutes" type="number" min="5" step="5" :label="__('crm.fields.slot_minutes')" :hint="__('crm.locations.slot_hint')" />
                 <x-admin.text model="code" :label="__('crm.fields.code')" :hint="__('crm.code_hint')" />
                 <x-admin.text model="sort_order" type="number" min="0" :label="__('crm.fields.sort_order')" />
             </div>

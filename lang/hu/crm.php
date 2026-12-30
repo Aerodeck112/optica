@@ -18,6 +18,7 @@ return [
         'leads' => 'Megkeresések',
         'reports' => 'Kimutatások',
         'group_planning' => 'Tervezés',
+        'weekly_program' => 'Heti beosztás',
         'schedules' => 'Munkarendek',
         'exceptions' => 'Szabadságok és kivételek',
         'group_communication' => 'Kommunikáció',
@@ -80,6 +81,7 @@ return [
         'is_active' => 'Aktív',
         'is_public' => 'Megjelenik a weboldalon',
         'confirmation_mode' => 'Online foglalások visszaigazolása',
+        'slot_minutes' => 'Időpontok lépésköze (perc)',
         'code' => 'Belső kód',
         'sort_order' => 'Megjelenítési sorrend',
         'type' => 'Típus',
@@ -150,6 +152,7 @@ return [
         'active_hint' => 'Inaktív telephelyre nem lehet időpontot foglalni.',
         'public_hint' => 'A telephely közzététel után megjelenik a weboldalon.',
         'online_hint' => 'Engedélyezi a weboldalon keresztüli foglalást ezen a telephelyen.',
+        'slot_hint' => 'Az időpontok közötti távolság a naptárban és a weboldalon (pl. 20). Egy időszaknak lehet más lépésköze.',
         'confirmation' => [
             'reception' => 'A recepció igazol vissza minden kérést',
             'automatic' => 'Automatikus visszaigazolás',
