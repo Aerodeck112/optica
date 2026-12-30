@@ -304,7 +304,9 @@ class Calendar extends Component
     public function changeStatus(string $status, BookingService $booking): void
     {
         $this->authorizeLocation('appointments.change_status');
+        // Attendance (arrived, no-show, completed) is not tracked here: the only change allowed is confirming a pending request.
         $to = AppointmentStatus::tryFrom($status) ?? abort(422);
+        abort_unless($to === AppointmentStatus::Confirmed, 422);
         try {
             $booking->changeStatus($this->findAppointment($this->selectedId), $to, auth()->user(), $this->selectedVersion);
         } catch (BookingException $e) {

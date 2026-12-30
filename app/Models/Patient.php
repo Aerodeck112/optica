@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Facades\Crypt;
 
 class Patient extends Model
@@ -105,11 +104,6 @@ class Patient extends Model
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class);
-    }
-
-    public function tasks(): MorphMany
-    {
-        return $this->morphMany(Task::class, 'subject');
     }
 
     public function mergedInto(): BelongsTo

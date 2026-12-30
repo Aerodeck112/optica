@@ -48,14 +48,12 @@
         @endif
 
         @error('status')<p class="field-error" role="alert">{{ $message }}</p>@enderror
-        @php($transitions = array_filter($s->status->allowedTransitions(), fn ($t) => ! in_array($t, [\App\Enums\AppointmentStatus::Cancelled, \App\Enums\AppointmentStatus::Expired], true)))
-        @if ($transitions && auth()->user()->can('appointments.change_status', $s->location_id))
+        @if ($s->status === \App\Enums\AppointmentStatus::Pending && auth()->user()->can('appointments.change_status', $s->location_id))
             <section aria-labelledby="st-actions">
-                <h3 id="st-actions" class="font-semibold">{{ __('calendar.show.status_actions') }}</h3>
+                <h3 id="st-actions" class="font-semibold">{{ __('calendar.show.confirm_title') }}</h3>
+                <p class="mt-1 text-sm text-muted">{{ __('calendar.show.confirm_hint') }}</p>
                 <div class="mt-2 flex flex-wrap gap-2">
-                    @foreach ($transitions as $t)
-                        <button type="button" class="btn-secondary" wire:click="changeStatus('{{ $t->value }}')">{{ __('calendar.actions.'.$t->value) }}</button>
-                    @endforeach
+                    <button type="button" class="btn-primary" wire:click="changeStatus('confirmed')">{{ __('calendar.actions.confirmed') }}</button>
                 </div>
             </section>
         @endif

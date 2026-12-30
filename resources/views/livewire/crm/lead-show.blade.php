@@ -57,13 +57,6 @@
                 @endforelse
             </ol>
         </section>
-
-        @can('tasks.manage')
-            <section aria-labelledby="tasks-title">
-                <h2 id="tasks-title" class="mb-3 text-base font-semibold">{{ __('tasks.title') }}</h2>
-                <livewire:crm.task-list subject-type="lead" :subject-id="$lead->id" :key="'lead-tasks-'.$lead->id" />
-            </section>
-        @endcan
     </div>
 
     <aside class="space-y-6">

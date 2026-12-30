@@ -44,13 +44,9 @@ class ReportTables
         $row = fn ($key, $value, $prev = null, $rule = '') => [__('reports.kpi.'.$key), $value, $c ? $prev : null, $rule];
         $rows = [
             $row('appointments', $s['appointments'], $c['appointments'] ?? null, __('reports.rules.appointments')),
-            $row('visits', $s['visits'], $c['visits'] ?? null, __('reports.rules.visits')),
-            $row('unique_patients', $s['unique_patients'], $c['unique_patients'] ?? null, __('reports.rules.unique_patients')),
             $row('cancel_rate', $s['cancel_rate'], $c['cancel_rate'] ?? null, __('reports.rules.cancel_rate', ['n' => $s['cancelled'], 'd' => $s['appointments']])),
-            $row('no_show_rate', $s['no_show_rate'], $c['no_show_rate'] ?? null, __('reports.rules.no_show_rate', ['n' => $s['no_show'], 'd' => $s['no_show_due']])),
             $row('reschedules', $s['reschedules'], $c['reschedules'] ?? null, __('reports.rules.reschedules')),
             $row('avg_wait_days', $s['avg_wait_days'], $c['avg_wait_days'] ?? null, __('reports.rules.avg_wait')),
-            $row('avg_visit_minutes', $s['avg_visit_minutes'], $c['avg_visit_minutes'] ?? null, __('reports.rules.avg_visit', ['n' => $s['visits_with_duration']])),
         ];
         foreach ($s['by_status'] as $status => $n) {
             $rows[] = [__('reports.kpi.status', ['status' => __('appointments.status.'.$status)]), $n, $c['by_status'][$status] ?? null, ''];
@@ -64,8 +60,8 @@ class ReportTables
         $data = $this->engine->byDimension($f, $user, $dimension);
         $names = $this->names($model, array_column($data, 'key'));
 
-        return ['title' => $title, 'headers' => [__('reports.name'), __('reports.kpi.appointments'), __('reports.kpi.cancelled'), __('reports.kpi.cancel_rate'), __('reports.kpi.no_show'), __('reports.kpi.no_show_rate'), __('reports.kpi.patients_in_row')],
-            'rows' => array_map(fn ($r) => [$names[$r['key']] ?? '—', $r['total'], $r['cancelled'], $r['cancel_rate'], $r['no_show'], $r['no_show_rate'], $r['patients']], $data)];
+        return ['title' => $title, 'headers' => [__('reports.name'), __('reports.kpi.appointments'), __('reports.kpi.cancelled'), __('reports.kpi.cancel_rate'), __('reports.kpi.patients_in_row')],
+            'rows' => array_map(fn ($r) => [$names[$r['key']] ?? '—', $r['total'], $r['cancelled'], $r['cancel_rate'], $r['patients']], $data)];
     }
 
     private function table_locations(ReportFilters $f, User $user): array

@@ -140,8 +140,21 @@ class CalendarTest extends TestCase
         app(BookingService::class)->changeStatus($a->fresh(), AppointmentStatus::Arrived);
         $c->set('reschedule.time', '11:00')->call('applyReschedule')->assertHasErrors('reschedule.time');
 
-        $this->calendar($user)->call('show', $a->id)->call('changeStatus', 'in_consultation')->assertHasNoErrors();
-        $this->assertSame(AppointmentStatus::InConsultation, $a->fresh()->status);
+        // Attendance statuses cannot be set from the calendar: the appointment stays as it is.
+        $this->calendar($user)->call('show', $a->id)->call('changeStatus', 'in_consultation')->assertStatus(422);
+        $this->calendar($user)->call('show', $a->id)->call('changeStatus', 'no_show')->assertStatus(422);
+        $this->assertSame(AppointmentStatus::Arrived, $a->fresh()->status);
+    }
+
+    public function test_only_a_pending_online_request_can_be_confirmed_from_the_calendar(): void
+    {
+        $a = app(BookingService::class)->book($this->offering, ['starts_at' => CarbonImmutable::parse('2026-11-02 10:00', self::TZ), 'source' => AppointmentSource::Online,
+            'contact_name' => 'Cerere Online', 'contact_phone' => '0700 000 001']);
+        $this->assertSame(AppointmentStatus::Pending, $a->status);
+
+        $this->calendar($this->reception())->call('show', $a->id)->assertSee('Cerere de programare')->call('changeStatus', 'confirmed')->assertHasNoErrors();
+        $this->assertSame(AppointmentStatus::Confirmed, $a->fresh()->status);
+        $this->calendar($this->reception())->call('show', $a->id)->assertDontSee('Cerere de programare');
     }
 
     public function test_cancellation_requires_reason_and_suggests_waitlist(): void

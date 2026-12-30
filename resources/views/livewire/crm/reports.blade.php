@@ -147,13 +147,9 @@
                 <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="list">
                     @foreach ([
                         ['appointments', $num($s['appointments']), $delta($s['appointments'], $p['appointments'] ?? null), __('reports.rules.appointments')],
-                        ['visits', $num($s['visits']), $delta($s['visits'], $p['visits'] ?? null), __('reports.rules.visits')],
-                        ['unique_patients', $num($s['unique_patients']), $delta($s['unique_patients'], $p['unique_patients'] ?? null), __('reports.rules.unique_patients')],
                         ['reschedules', $num($s['reschedules']), $delta($s['reschedules'], $p['reschedules'] ?? null), __('reports.rules.reschedules')],
                         ['cancel_rate', $pct($s['cancel_rate']), $delta($s['cancel_rate'], $p['cancel_rate'] ?? null), __('reports.rules.cancel_rate', ['n' => $s['cancelled'], 'd' => $s['appointments']])],
-                        ['no_show_rate', $pct($s['no_show_rate']), $delta($s['no_show_rate'], $p['no_show_rate'] ?? null), __('reports.rules.no_show_rate', ['n' => $s['no_show'], 'd' => $s['no_show_due']])],
                         ['avg_wait_days', $s['avg_wait_days'] === null ? '—' : __('reports.days', ['n' => $num($s['avg_wait_days'])]), $delta($s['avg_wait_days'], $p['avg_wait_days'] ?? null), __('reports.rules.avg_wait')],
-                        ['avg_visit_minutes', $s['avg_visit_minutes'] === null ? '—' : __('crm.minutes', ['count' => $s['avg_visit_minutes']]), null, __('reports.rules.avg_visit', ['n' => $s['visits_with_duration']])],
                     ] as [$key, $value, $d, $rule])
                         <li class="panel p-4">
                             <p class="text-xs font-medium text-muted">{{ __('reports.kpi.'.$key) }}</p>
@@ -196,7 +192,6 @@
                             <th scope="col" class="text-right">{{ __('reports.kpi.appointments') }}</th>
                             <th scope="col" class="hidden w-1/4 md:table-cell"><span class="sr-only">{{ __('reports.bar') }}</span></th>
                             <th scope="col" class="text-right">{{ __('reports.kpi.cancel_rate') }}</th>
-                            <th scope="col" class="text-right">{{ __('reports.kpi.no_show_rate') }}</th>
                             <th scope="col" class="text-right">{{ __('reports.kpi.patients_in_row') }}</th>
                         </tr></thead>
                         <tbody>
@@ -206,11 +201,10 @@
                                 <td class="text-right tabular-nums" data-label="{{ __('reports.kpi.appointments') }}">{{ $r['total'] }}</td>
                                 <td class="hidden md:table-cell"><div class="h-3 rounded-r bg-ink" style="width: {{ round($r['total'] / $max * 100, 1) }}%" title="{{ $names[$r['key']] ?? '—' }}: {{ $r['total'] }}" aria-hidden="true"></div></td>
                                 <td class="text-right tabular-nums" data-label="{{ __('reports.kpi.cancel_rate') }}">{{ $pct($r['cancel_rate']) }}</td>
-                                <td class="text-right tabular-nums" data-label="{{ __('reports.kpi.no_show_rate') }}">{{ $pct($r['no_show_rate']) }}</td>
                                 <td class="text-right tabular-nums" data-label="{{ __('reports.kpi.patients_in_row') }}">{{ $r['patients'] }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="py-10 text-center text-muted">{{ __('reports.no_data') }}</td></tr>
+                            <tr><td colspan="5" class="py-10 text-center text-muted">{{ __('reports.no_data') }}</td></tr>
                         @endforelse
                         </tbody>
                     </table>

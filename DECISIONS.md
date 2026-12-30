@@ -169,6 +169,13 @@ Format: fiecare decizie are ID, context, decizie, motiv și dacă este reversibi
 - Rămân neschimbate: programările, pacienții, solicitările, sarcinile, mesajele despre programări, rapoartele de programări. Prețul serviciilor (afișat pe site, dacă e completat) nu are legătură cu încasările.
 - **Tipărirea programului** (Calendar → Tipărește programul): PDF cu programările unei zile, săptămâni sau luni, pe locație și medic, cu dreptul `appointments.view`; fiecare tipărire se jurnalizează (`calendar.printed`).
 
+### D-030 Sarcinile dispar, iar programarea nu mai are stări de prezență
+- Cererea beneficiarului: angajații nu folosesc lista de sarcini, iar statusul unei programări nu se schimbă: dacă intră o programare, rămâne în calendar fără marcajul „a venit / nu a venit”.
+- Se elimină: ecranul **Sarcini**, fila Sarcini din dosarul pacientului și secțiunea din solicitări, permisiunea `tasks.manage`. Migrarea `2026_12_30_000100_remove_tasks` șterge tabelul și permisiunea.
+- Calendarul nu mai oferă „Marchează sosit”, „În consultație”, „Finalizează”, „Neprezentat”, „Readu în așteptare”; serverul respinge aceste schimbări (422). Rămân: **Confirmă** pentru o cerere **În așteptare** de pe site (altfel expiră în 24 de ore), mutarea și anularea cu motiv.
+- Dosarul pacientului nu mai arată „Vizite efectuate” (fila se numește acum **Programări**); rapoartele nu mai arată vizitele, pacienții unici din vizite, rata neprezentărilor și durata vizitei, care ar fi rămas goale. Foaia tipărită are coloana Status doar la filtrele *Anulate* și *Toate*.
+- Programările create de recepție sunt confirmate imediat; cele online rămân în așteptare până la confirmare, dacă locația cere confirmarea manuală. Cu confirmare automată pe locație, nu mai e nevoie de nicio acțiune.
+
 ## Neconcordanțe constatate în surse – rezolvate de beneficiar (17.10.2026)
 
 | # | Constatare | Decizia beneficiarului | Aplicare |

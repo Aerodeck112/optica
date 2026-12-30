@@ -21,7 +21,6 @@ class Navigation
                     ['label' => 'crm.nav.calendar', 'route' => 'crm.calendar', 'active' => 'crm.calendar', 'can' => 'appointments.view'],
                     ['label' => 'crm.nav.patients', 'route' => 'crm.patients.index', 'active' => 'crm.patients.*|crm.records.*', 'can' => 'patients.view'],
                     ['label' => 'crm.nav.leads', 'route' => 'crm.leads.index', 'active' => 'crm.leads.*', 'can' => 'leads.view'],
-                    ['label' => 'crm.nav.tasks', 'route' => 'crm.tasks', 'active' => 'crm.tasks', 'can' => 'tasks.manage'],
                     ['label' => 'crm.nav.reports', 'route' => 'crm.reports', 'active' => 'crm.reports*', 'can' => 'reports.view'],
                 ],
             ],

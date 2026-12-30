@@ -26,7 +26,7 @@
                     <th style="width: 27%">{{ __('calendar.print.patient') }}</th>
                     <th style="width: 17%">{{ __('calendar.print.phone') }}</th>
                     <th>{{ __('calendar.print.service') }}</th>
-                    <th style="width: 14%">{{ __('calendar.print.status') }}</th>
+                    @if ($filter !== 'active')<th style="width: 14%">{{ __('calendar.print.status') }}</th>@endif
                 </tr></thead>
                 <tbody>
                 @foreach ($rows as $a)
@@ -35,7 +35,7 @@
                         <td>{{ $a->patient?->fullName() ?? $a->contact_name }}@if ($a->patient) <span class="muted">({{ $a->patient->code }})</span>@endif</td>
                         <td>{{ $a->patient?->phone ?? $a->contact_phone ?? '—' }}</td>
                         <td>{{ $a->service?->name($locale) ?? '—' }}</td>
-                        <td>{{ $a->status->label($locale) }}</td>
+                        @if ($filter !== 'active')<td>{{ $a->status->label($locale) }}</td>@endif
                     </tr>
                 @endforeach
                 </tbody>

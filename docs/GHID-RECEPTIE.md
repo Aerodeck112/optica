@@ -1,7 +1,7 @@
 # Ghid pentru personalul de la recepție
 
 Pentru cine: recepționeri, asistenți și manageri de locație care lucrează zilnic în CRM-ul **Optica Optofarm**.
-Ce găsiți aici: pașii exacți pentru programări (inclusiv tipărirea programului), pacienți, solicitări și sarcini, cu denumirile butoanelor așa cum apar pe ecran.
+Ce găsiți aici: pașii exacți pentru programări (inclusiv tipărirea programului), pacienți și solicitări, cu denumirile butoanelor așa cum apar pe ecran.
 
 > **Meniul diferă de la o persoană la alta.** Vedeți doar ce permite rolul dumneavoastră și doar locațiile care v-au fost atribuite. Dacă lipsește un meniu sau o locație de care aveți nevoie, nu este o defecțiune: cereți administratorului să vă schimbe rolul sau locațiile.
 
@@ -22,16 +22,15 @@ Prima pagină arată **programările de azi** din locațiile dumneavoastră. Din
 | Meniu | La ce folosește |
 |---|---|
 | **Astăzi** | programările de azi |
-| **Calendar** | programări pe locație și medic: creare, mutare, anulare, statusuri, listă de așteptare, tipărirea programului |
+| **Calendar** | programări pe locație și medic: creare, mutare, anulare, confirmarea cererilor de pe site, listă de așteptare, tipărirea programului |
 | **Pacienți** | căutare, pacient nou, dosar |
 | **Solicitări** | mesajele și cererile primite de pe site |
-| **Sarcini** | lucruri de făcut (apeluri, retrimiteri etc.) |
 | **Orare de lucru** | doar vizualizare: când lucrează fiecare medic |
 | **Jurnal mesaje** | ce mesaje au plecat către pacienți și cu ce rezultat |
 
 ### Reguli de bază
 - Lucrați doar cu **datele de care aveți nevoie**. Fiecare deschidere a unui dosar, afișarea CNP-ului și descărcarea unui document se **jurnalizează** (cine, când).
-- **Nu scrieți date medicale** în câmpurile de note, în solicitări sau în sarcini. Notele sunt administrative. Datele medicale se trec numai în fișa medicală, de către personalul medical.
+- **Nu scrieți date medicale** în câmpurile de note sau în solicitări. Notele sunt administrative. Datele medicale se trec numai în fișa medicală, de către personalul medical.
 - Nu împărțiți parola și deconectați-vă (**Ieșire**, jos în meniul din stânga) când părăsiți postul.
 - Dacă folosiți un calculator comun, nu salvați parola în browser.
 
@@ -43,7 +42,7 @@ Prima pagină arată **programările de azi** din locațiile dumneavoastră. Din
 Sus aveți filtrele:
 - **Locație**: apar doar locațiile dumneavoastră. Dacă nu aveți niciuna, calendarul vă spune să cereți administratorului să vă atribuie una.
 - **Specialist**: *Toți specialiștii* sau unul anume. **Vizualizarea pe săptămână cere alegerea unui specialist.**
-- **Status**: *Programări active* (implicit), *Anulate și neprezentări* sau *Toate*.
+- **Status**: *Programări active* (implicit), *Anulate* sau *Toate*.
 
 Vizualizări: **Zi**, **Săptămână**, **Lună**, **Agendă**. Butonul **Azi** revine la ziua curentă; săgețile și câmpul de dată schimbă ziua.
 
@@ -51,20 +50,16 @@ Calendarul se **reîmprospătează singur** (la câteva secunde); lângă dată 
 
 Coloanele sunt medicii care lucrează în ziua respectivă. Zona gri înseamnă că medicul nu lucrează în acel interval.
 
-### Statusurile unei programări
+### Ce arată o programare
+Programarea nu are stări de prezență: **nu se marchează dacă pacientul a venit sau nu**. Odată creată, programarea rămâne în calendar așa cum este, până când o mutați sau o anulați. Pe ea vedeți doar:
+
 | Status | Înseamnă |
 |---|---|
-| **În așteptare** | cerere (de obicei de pe site) care **încă trebuie confirmată** de recepție |
-| **Confirmată** | programare stabilită |
-| **Sosit** | pacientul a ajuns în clinică |
-| **În consultație** | pacientul este la medic |
-| **Finalizată** | consultația s-a încheiat |
-| **Anulată** | anulată, cu motiv |
-| **Neprezentat** | pacientul nu a venit |
-| **Expirată** | cerere neconfirmată la timp |
+| **Confirmată** | programare stabilită (cele create de recepție sunt confirmate imediat) |
+| **În așteptare** | cerere de pe site care **încă trebuie confirmată** de recepție |
+| **Anulată** | anulată, cu motiv (se vede la filtrul *Anulate* sau *Toate*) |
+| **Expirată** | cerere de pe site neconfirmată la timp |
 | **Rezervare temporară** | tehnic: cineva completează acum formularul de pe site pentru acel interval (se eliberează singură după câteva minute) |
-
-Trecerile permise între statusuri sunt limitate (nu puteți, de exemplu, finaliza o programare care nu a avut loc). Butoanele din detaliile programării arată doar ce se poate face în acel moment.
 
 ### Programare nouă (pas cu pas)
 1. Alegeți **Locația** și, dacă vreți, medicul.
@@ -87,7 +82,7 @@ Programarea **nu se poate suprapune** cu alta și nu poate fi în afara programu
 ### Detaliile unei programări
 Faceți clic pe programare. În panoul din dreapta vedeți: statusul, **Când**, **Serviciu**, **Specialist**, **Telefon**, **Pacient** (cod), **Limba pentru mesaje**, **Creată de** și **Istoric** (cine și când a schimbat ceva).
 
-- **Schimbă statusul**: butoane precum **Confirmă**, **Marchează sosit**, **Intră în consultație**, **Finalizează**, **Neprezentat**, **Readu în așteptare**.
+- **Confirmă**: apare doar la o cerere **În așteptare** (venită de pe site). Nu există butoane pentru „a venit”, „în consultație”, „finalizată” sau „neprezentat”.
 - **Mută**: alegeți data și ora noi, apoi **Mută programarea**. Alternativ, **trageți programarea** pe alt interval și confirmați mesajul „Mutați programarea pe … la ora …?”. Pe telefon sau de la tastatură folosiți **Mută** din detalii.
 - **Anulează programarea**: alegeți **Motivul anulării** (*La cererea pacientului*, *Pacientul nu a confirmat*, *La cererea clinicii*, *Specialist indisponibil*, *Programare dublă*, *Alt motiv*), adăugați **Detalii** și apăsați **Anulează**. Anularea rămâne în istoric, cu numele dumneavoastră.
 - **Pacienți în așteptare pentru acest interval**: în detaliile unei programări anulate, sistemul arată pacienții din lista de așteptare care s-ar potrivi cu intervalul eliberat. Apăsați **Programează** lângă numele lor.
@@ -96,8 +91,8 @@ Faceți clic pe programare. În panoul din dreapta vedeți: statusul, **Când**,
 Pentru a avea programările pe hârtie (la recepție, la cabinet sau pentru un medic):
 1. În **Calendar**, alegeți **Locația** și, dacă vreți, un **Specialist** (sau lăsați *Toți specialiștii*).
 2. Alegeți perioada cu butoanele **Zi**, **Săptămână** sau **Lună**, apoi ziua dorită. Se tipărește exact perioada afișată (în vizualizarea **Agendă** se tipărește ziua).
-3. Alegeți filtrul **Status**: *Programări active* (implicit), *Anulate și neprezentări* sau *Toate*.
-4. Apăsați **Tipărește programul**. Se deschide un PDF, într-o filă nouă, cu programările pe zile și pe medici: **Ora**, **Pacient** (cu codul), **Telefon**, **Serviciu** și **Status**. Din PDF folosiți tipărirea browserului (Ctrl+P) sau salvați fișierul.
+3. Alegeți filtrul **Status**: *Programări active* (implicit), *Anulate* sau *Toate*.
+4. Apăsați **Tipărește programul**. Se deschide un PDF, într-o filă nouă, cu programările pe zile și pe medici: **Ora**, **Pacient** (cu codul), **Telefon** și **Serviciu** (coloana **Status** apare doar când alegeți *Anulate* sau *Toate*). Din PDF folosiți tipărirea browserului (Ctrl+P) sau salvați fișierul.
 
 Foaia tipărită conține **numele și telefoanele pacienților**. Păstrați-o în clinică și distrugeți-o după utilizare. Fiecare tipărire se înregistrează în jurnalul de securitate (cine, când, ce locație).
 
@@ -135,11 +130,10 @@ Filele dosarului (vedeți doar cele permise rolului dumneavoastră):
 | Fila | Ce conține |
 |---|---|
 | **Date personale** | datele administrative, familia, reprezentantul legal |
-| **Programări și vizite** | programările și vizitele efectuate |
+| **Programări** | programările pacientului (viitoare și trecute), cu locația și statusul |
 | **Documente** | fișiere private ale pacientului |
 | **Comunicări** | mesajele trimise pacientului |
 | **Consimțăminte** | acordurile pentru mesaje comerciale |
-| **Sarcini** | sarcinile legate de pacient |
 | **Istoric** | cronologia: programări, documente, solicitări, mesaje |
 
 Filele **Fișe medicale** și **Prescripții** sunt vizibile doar personalului medical autorizat. Recepția **nu** le vede.
@@ -166,7 +160,7 @@ Fila **Consimțăminte** arată, pe canale (**Email**, **SMS**, **WhatsApp**), d
 - Acordul comercial **nu este o condiție** pentru programare. Mesajele despre programări se trimit oricum.
 
 ### Duplicate și arhivare
-Recepția nu unește și nu arhivează dosare. Dacă găsiți **același pacient în două dosare**, notați codurile (de exemplu din fila **Sarcini**, ca sarcină administrativă) și anunțați managerul de locație sau administratorul. Unirea păstrează programările, comenzile și documentele într-un singur dosar.
+Recepția nu unește și nu arhivează dosare. Dacă găsiți **același pacient în două dosare**, notați codurile (de exemplu într-un mesaj către manager) și anunțați managerul de locație sau administratorul. Unirea păstrează programările, comenzile și documentele într-un singur dosar.
 
 ---
 
@@ -188,17 +182,7 @@ Răspundeți cât mai repede, mai ales la **Cerere de programare**.
 
 ---
 
-## 5. Sarcini
-
-**Sarcini** este lista de lucruri de făcut a echipei.
-- Alegeți **Ale mele** sau **Locațiile mele**, și filtrul **De făcut** / **Finalizate** / **Toate**.
-- **Sarcină nouă**: **Ce trebuie făcut**, **Detalii**, **Termen**, **Responsabil**, bifa **Urgent**. Doar informații administrative.
-- **Marchează ca finalizată** când e gata; **Redeschide** dacă ați greșit; **Anulează** dacă nu mai e nevoie.
-- Sarcinile pot fi legate de o solicitare, un pacient sau o programare.
-
----
-
-## 6. Mesaje către pacienți
+## 5. Mesaje către pacienți
 
 **Jurnal mesaje** arată fiecare mesaj trimis: destinatar, canal (**Email**, **SMS**, **WhatsApp**), tip (confirmare, reminder, rechemare etc.) și status:
 
@@ -219,7 +203,7 @@ Alte lucruri utile:
 
 ---
 
-## 7. Situații frecvente
+## 6. Situații frecvente
 
 | Situație | Ce faceți |
 |---|---|
@@ -227,7 +211,7 @@ Alte lucruri utile:
 | Doi pacienți cu același telefon | normal (familie): alegeți după nume; verificați data nașterii |
 | Pacientul vrea altă oră | **Mută** (sau trageți programarea); dacă nu găsiți loc, adăugați-l în **Listă de așteptare** |
 | Medicul a plecat în concediu | administratorul înregistrează concediul; programările afectate apar într-o listă și **nu se mută automat**: contactați pacienții și mutați/anulați din calendar |
-| Pacientul nu a venit | **Neprezentat** (se poate reveni la **Confirmată** dacă a fost o greșeală) |
+| Pacientul nu a venit | nu se marchează nimic în program: programarea rămâne ca atare. Dacă intervalul trebuie eliberat, **Anulează programarea** |
 | Am anulat din greșeală | o programare **Anulată** nu se redeschide: creați una nouă |
 | Mesaj „Nu aveți acces la nicio locație” | cereți administratorului să vă atribuie locația |
 | Mi-am uitat parola | **Ați uitat parola?** pe pagina de autentificare |
@@ -237,10 +221,9 @@ Alte lucruri utile:
 
 ---
 
-## 8. Fișă rapidă
+## 7. Fișă rapidă
 
 **Programare nouă:** Calendar → clic pe interval liber → pacient (căutați întâi!) → serviciu → **Creează programarea**.
-**Sosit:** clic pe programare → **Marchează sosit**.
 **Mutare:** trageți programarea sau **Mută**. **Anulare:** **Anulează programarea** + motiv.
 **Cerere de pe site:** programare **În așteptare** → **Confirmă** în 24 de ore.
 **Pacient nou:** căutați → **Pacient nou** → verificați duplicatele.

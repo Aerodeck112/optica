@@ -16,7 +16,6 @@ return [
         'calendar' => 'Calendar',
         'patients' => 'Pacienți',
         'leads' => 'Solicitări',
-        'tasks' => 'Sarcini',
         'reports' => 'Rapoarte',
         'group_planning' => 'Planificare',
         'schedules' => 'Orare de lucru',

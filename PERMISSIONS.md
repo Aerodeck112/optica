@@ -24,7 +24,7 @@ Identificatorii sunt stabili (LNG-03). Etichetele lor sunt traductibile.
 | Fișe medicale | `medical_records.view`, `medical_records.view_own`, `medical_records.create`, `medical_records.finalize`, `medical_records.amend`, `medical_records.export` |
 | Prescripții | `prescriptions.view`, `prescriptions.create`, `prescriptions.amend` |
 | Documente private | `documents.view`, `documents.upload`, `documents.delete` |
-| Leaduri și sarcini | `leads.view`, `leads.manage`, `leads.export`, `tasks.manage` |
+| Leaduri | `leads.view`, `leads.manage`, `leads.export` |
 | Comunicări | `communications.view_log`, `communications.send`, `communications.templates` |
 | Campanii | `campaigns.view`, `campaigns.manage`, `campaigns.send` |
 | Rapoarte | `reports.view`, `reports.export` |
@@ -65,7 +65,6 @@ Legendă: ● acordat · L = limitat la locațiile atribuite · O = numai pacien
 | documents.view / upload | – | – | L | L (administrative) | O | L | – | – |
 | documents.delete | – | – | – | – | – | – | – | – |
 | leads.view / manage | ● | ● | L | L | – | – | ● | – |
-| tasks.manage | ● | ● | L | L | L | L | ● | – |
 | communications.view_log / send | ● | ● | L | L | – | – | – | – |
 | communications.templates | ● | ● | – | – | – | – | ● | – |
 | campaigns.* | ● | – | – | – | – | – | ● | – |

@@ -2,6 +2,17 @@
 
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/). Versiunile urmează SemVer.
 
+## [0.6.0-rc5] – 2026-12-30
+### Eliminat
+- **Sarcini**: ecranul, fila din dosarul pacientului, secțiunea din solicitări și permisiunea `tasks.manage` (D-030). Migrarea șterge tabelul.
+- **Stările de prezență ale programării** („Marchează sosit”, „În consultație”, „Finalizează”, „Neprezentat”, „Readu în așteptare”): programarea rămâne în calendar fără acest status. Serverul respinge schimbările. Rămân confirmarea cererilor de pe site, mutarea și anularea cu motiv.
+- „Vizite efectuate” din dosar și indicatorii bazați pe vizite din rapoarte (vizite, pacienți unici, rata neprezentărilor, durata vizitei).
+
+### Modificat
+- Fila **Programări și vizite** se numește acum **Programări**; filtrul **Anulate și neprezentări** se numește **Anulate**.
+- Foaia tipărită are coloana Status doar la filtrele *Anulate* și *Toate*.
+- Ghidurile nu mai descriu sarcinile și stările de prezență.
+
 ## [0.6.0-rc4] – 2026-12-09
 ### Adăugat
 - Calendar → **Tipărește programul**: PDF cu programările zilei, săptămânii sau lunii afișate, pe locație și medic (Ora, Pacient, Telefon, Serviciu, Status). Fiecare tipărire se jurnalizează.

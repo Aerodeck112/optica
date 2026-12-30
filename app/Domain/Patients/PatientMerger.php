@@ -50,7 +50,6 @@ class PatientMerger
             foreach (self::REFERENCES as $table => $column) {
                 $moved[$table] = DB::table($table)->where($column, $source->id)->update([$column => $target->id]);
             }
-            $moved['tasks'] = DB::table('tasks')->where('subject_type', 'patient')->where('subject_id', $source->id)->update(['subject_id' => $target->id]);
             $moved['guardian_of'] = Patient::where('legal_guardian_id', $source->id)->where('id', '!=', $target->id)->update(['legal_guardian_id' => $target->id]);
 
             // Family relations: keep the target's own links, drop self-links and duplicates.

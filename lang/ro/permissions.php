@@ -8,7 +8,6 @@ return [
         'prescriptions' => 'Prescripții',
         'documents' => 'Documente private',
         'leads' => 'Solicitări (leaduri)',
-        'tasks' => 'Sarcini',
         'communications' => 'Comunicări',
         'campaigns' => 'Campanii',
         'reports' => 'Rapoarte',
@@ -66,9 +65,6 @@ return [
             'view' => 'Vezi solicitările',
             'manage' => 'Gestionează solicitările',
             'export' => 'Exportă solicitările',
-        ],
-        'tasks' => [
-            'manage' => 'Gestionează sarcini',
         ],
         'communications' => [
             'view_log' => 'Vezi istoricul mesajelor',

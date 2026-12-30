@@ -12,7 +12,6 @@ use App\Livewire\Crm\Patient\PrescriptionsTab;
 use App\Livewire\Crm\Patient\RecordsTab;
 use App\Livewire\Crm\PatientIndex;
 use App\Livewire\Crm\PatientShow;
-use App\Livewire\Crm\TaskList;
 use App\Models\AuditLog;
 use App\Models\ClinicalRecord;
 use App\Models\ClinicalTemplate;
@@ -22,7 +21,6 @@ use App\Models\PatientDocument;
 use App\Models\Permission;
 use App\Models\Prescription;
 use App\Models\Role;
-use App\Models\Task;
 use App\Support\Access\AccessControl;
 use Database\Seeders\ClinicalTemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -193,23 +191,6 @@ class PatientFileTest extends TestCase
 
         $this->signIn($this->staff('specialist'));
         $this->get(route('crm.leads.show', $lead))->assertForbidden();
-    }
-
-    public function test_tasks_for_a_patient(): void
-    {
-        $patient = $this->makePatient();
-        $user = $this->staff('reception');
-        $this->signIn($user);
-        Livewire::test(TaskList::class, ['subjectType' => 'patient', 'subjectId' => $patient->id])
-            ->call('create')->set('form.title', 'Sună pentru rezultatul analizelor')->set('form.due_at', '2026-11-03T10:00')->call('save')->assertHasNoErrors()
-            ->assertSee('Sună pentru rezultatul analizelor');
-        $task = Task::firstOrFail();
-        $this->assertSame('patient', $task->subject_type);
-        $this->assertSame('2026-11-03 08:00:00', $task->due_at->utc()->format('Y-m-d H:i:s'));
-
-        Livewire::test(TaskList::class)->assertSee('Sună pentru rezultatul analizelor')->call('setStatus', $task->id, 'done');
-        $this->assertSame('done', $task->fresh()->status);
-        $this->get(route('crm.tasks'))->assertOk();
     }
 
     public function test_templates_are_validated_only_by_medical_staff(): void

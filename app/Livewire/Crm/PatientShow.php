@@ -26,7 +26,7 @@ use Livewire\Component;
  */
 class PatientShow extends Component
 {
-    public const TABS = ['overview', 'appointments', 'records', 'prescriptions', 'documents', 'communications', 'consents', 'tasks', 'history'];
+    public const TABS = ['overview', 'appointments', 'records', 'prescriptions', 'documents', 'communications', 'consents', 'history'];
 
     #[Locked]
     public int $patientId;
@@ -87,7 +87,6 @@ class PatientShow extends Component
             'prescriptions' => $user->can('prescriptions.view') || $user->can('prescriptions.create'),
             'documents' => $user->can('documents.view'),
             'communications' => $user->can('communications.view_log'),
-            'tasks' => $user->can('tasks.manage'),
             default => true,
         }));
     }

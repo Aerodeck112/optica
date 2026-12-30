@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Lead extends Model
 {
@@ -45,10 +44,5 @@ class Lead extends Model
     public function events(): HasMany
     {
         return $this->hasMany(LeadEvent::class)->orderByDesc('id');
-    }
-
-    public function tasks(): MorphMany
-    {
-        return $this->morphMany(Task::class, 'subject');
     }
 }

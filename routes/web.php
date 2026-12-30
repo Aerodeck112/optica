@@ -55,7 +55,6 @@ use App\Livewire\Crm\MessageLog;
 use App\Livewire\Crm\PatientIndex;
 use App\Livewire\Crm\PatientShow;
 use App\Livewire\Crm\Reports;
-use App\Livewire\Crm\TaskList;
 use App\Livewire\Site\BookingWizard;
 use App\Livewire\Site\ManageBooking;
 use Illuminate\Support\Facades\Route;
@@ -136,7 +135,6 @@ Route::prefix('crm')->name('crm.')->middleware('staff.locale')->group(function (
             Route::get('documents/{document}', [PatientFileController::class, 'document'])->middleware('throttle:60,1')->name('documents.download');
             Route::livewire('leads', LeadIndex::class)->name('leads.index');
             Route::livewire('leads/{lead}', LeadShow::class)->name('leads.show');
-            Route::livewire('tasks', TaskList::class)->name('tasks');
             Route::livewire('messages', MessageLog::class)->name('messages.index');
             Route::livewire('campaigns', Campaigns::class)->name('campaigns');
             Route::livewire('reports', Reports::class)->name('reports');

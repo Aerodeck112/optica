@@ -13,7 +13,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * One lead: details, status, notes, assignment, tasks and conversion to a patient (CRM-02).
+ * One lead: details, status, notes, assignment and conversion to a patient (CRM-02).
  * Conversion proposes existing patients first so the person is not duplicated.
  */
 class LeadShow extends Component

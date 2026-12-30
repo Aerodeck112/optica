@@ -47,7 +47,6 @@ Statusurile urmează LIV-01: **implementat și testat**, **neconfigurat** (neces
 | Prescripții | ochelari și lentile de contact, OD/OS, verificarea intervalelor, versiuni la corectură cu motiv, copierea refracției scrise în fișă (fără calcule), PDF RO/HU | `PatientDataTest`, `PatientFileTest` |
 | Documente private | PDF și imagini, tip verificat după conținut, stocare în afara directorului public, descărcare autorizată și jurnalizată | `PatientDataTest`, `PatientFileTest` |
 | CRM → Solicitări | listă cu filtre (status, tip, responsabil), istoric, note interne, responsabil și termen, conversie către pacient existent sau nou, consimțămintele trec la pacient | `PatientDataTest`, `PatientFileTest` |
-| Sarcini | pe pacient, pe solicitare sau generale; responsabil, termen (ora clinicii), urgent, finalizare și redeschidere; liste „ale mele” și „locațiile mele” | `PatientFileTest` |
 | Administrare → Șabloane de fișă | editare ca ciornă (câmpuri, secțiuni, unități, intervale, OD/OS, obligatorii), validare jurnalizată, versiuni noi, retragere | `PatientFileTest` |
 
 

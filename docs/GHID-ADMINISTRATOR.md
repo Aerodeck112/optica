@@ -12,7 +12,7 @@ Platforma are trei părți legate între ele:
 | Parte | Ce conține | Cine o folosește |
 |---|---|---|
 | **Site public** (RO/HU) | pagini, servicii, medici, puncte de lucru, oferte, programare online, formulare de contact | pacienții |
-| **CRM** | calendar și tipărirea programului, pacienți, solicitări, sarcini, mesaje, rapoarte | personalul clinicii |
+| **CRM** | calendar și tipărirea programului, pacienți, solicitări, mesaje, rapoarte | personalul clinicii |
 | **Administrare și sistem** | locații, medici, servicii, orare, utilizatori, roluri, CMS, traduceri, canale de mesaje, backup, actualizări, import | dumneavoastră |
 
 Principii pe care platforma le aplică și pe care trebuie să le păstrați:
@@ -60,7 +60,7 @@ Meniul din stânga se construiește după permisiunile fiecărui utilizator.
 
 | Grup | Pagini | Permisiune necesară |
 |---|---|---|
-| (principal) | **Astăzi**, **Calendar**, **Pacienți**, **Solicitări**, **Sarcini**, **Rapoarte** | `appointments.view`, `patients.view`, `leads.view`, `tasks.manage`, `reports.view` |
+| (principal) | **Astăzi**, **Calendar**, **Pacienți**, **Solicitări**, **Rapoarte** | `appointments.view`, `patients.view`, `leads.view`, `reports.view` |
 | **Planificare** | **Orare de lucru**, **Concedii și excepții** | `schedules.view` / `schedules.manage` |
 | **Comunicare** | **Jurnal mesaje**, **Campanii**, **Șabloane mesaje**, **Reguli de trimitere**, **Canale** | `communications.view_log`, `campaigns.view`, `communications.templates`, `integrations.manage` |
 | **Site** | **Pagini**, **Oferte**, **Imagini**, **Meniuri**, **Redirecționări**, **Date de contact** | `cms.edit`, `media.manage`, `cms.publish`, `seo.manage` |
@@ -156,7 +156,7 @@ Introduceți **sărbătorile legale ale anului dinainte**, ca site-ul să nu ofe
 | **Superadministrator** | administratorul platformei | totul, mai puțin datele clinice (se acordă explicit) |
 | **Administrator operațional** | conducere operativă | pacienți, programări, mesaje, rapoarte, orare, nomenclatoare; fără utilizatori, sistem, CMS |
 | **Manager locație** | șef de locație | ca recepția, plus rapoarte, unire dosare, export, gestionarea orarelor locației |
-| **Recepție** | recepție | pacienți, programări, solicitări, sarcini, mesaje; fără rapoarte, arhivare/unire |
+| **Recepție** | recepție | pacienți, programări, solicitări, mesaje; fără rapoarte, arhivare/unire |
 | **Medic / Optometrist** | specialiști | agenda proprie, fișe medicale și prescripții **proprii** |
 | **Asistent** | asistenți | programări, pacienți (fără CNP), documente |
 | **Marketing** | marketing | solicitări, campanii, CMS, SEO; vede contacte eligibile, **nu** dosare |
@@ -264,7 +264,7 @@ Pe un site de test, mesajele pleacă **doar** către adresele și numerele de te
 - **File**: **Sinteză**, **Locații**, **Specialiști**, **Servicii**, **Locație × specialist**, **Grad de ocupare**, **Evoluție**, **Zile și ore**, **Surse**, **Programări (detaliu)**. Apăsați pe un nume pentru detalii.
 - **Export**: **XLSX**, **CSV**, **PDF**. Fișierele sunt private, se descarcă doar de cel care le-a cerut și se șterg după 7 zile. Exporturile se jurnalizează.
 - **Rapoarte trimise periodic**: abonări la rapoarte (necesită cronul activ).
-- Definițiile indicatorilor (rata anulărilor, a neprezentărilor, ocuparea etc.) sunt afișate sub cifre. **Pacienții distincți pe rânduri nu se adună.**
+- Definițiile indicatorilor (rata anulărilor, ocuparea etc.) sunt afișate sub cifre. **Pacienții distincți pe rânduri nu se adună.**
 - Ocuparea se calculează din orarele definite: orare incomplete dau cifre false.
 
 ---

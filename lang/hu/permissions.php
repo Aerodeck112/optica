@@ -8,7 +8,6 @@ return [
         'prescriptions' => 'Receptek',
         'documents' => 'Privát dokumentumok',
         'leads' => 'Megkeresések (leadek)',
-        'tasks' => 'Feladatok',
         'communications' => 'Kommunikáció',
         'campaigns' => 'Kampányok',
         'reports' => 'Jelentések',
@@ -66,9 +65,6 @@ return [
             'view' => 'Megkeresések megtekintése',
             'manage' => 'Megkeresések kezelése',
             'export' => 'Megkeresések exportálása',
-        ],
-        'tasks' => [
-            'manage' => 'Feladatok kezelése',
         ],
         'communications' => [
             'view_log' => 'Üzenetnapló megtekintése',

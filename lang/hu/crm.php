@@ -16,7 +16,6 @@ return [
         'calendar' => 'Naptár',
         'patients' => 'Páciensek',
         'leads' => 'Megkeresések',
-        'tasks' => 'Feladatok',
         'reports' => 'Kimutatások',
         'group_planning' => 'Tervezés',
         'schedules' => 'Munkarendek',

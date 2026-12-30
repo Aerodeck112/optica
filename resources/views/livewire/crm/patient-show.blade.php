@@ -50,8 +50,6 @@
             <livewire:crm.patient.communications-tab :patient-id="$patient->id" :key="'comms-'.$patient->id" />
         @elseif ($tab === 'consents')
             @include('livewire.crm.patient.consents')
-        @elseif ($tab === 'tasks')
-            <livewire:crm.task-list subject-type="patient" :subject-id="$patient->id" :key="'tasks-'.$patient->id" />
         @elseif ($tab === 'history')
             <ol class="panel divide-y divide-line" role="list">
                 @forelse ($timeline as $item)

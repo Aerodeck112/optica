@@ -12,7 +12,6 @@ use App\Models\Lead;
 use App\Models\Patient;
 use App\Models\PatientMerge;
 use App\Models\PatientRelation;
-use App\Models\Task;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -80,14 +79,12 @@ class PatientDataTest extends TestCase
         $appointment = $this->appointmentFor($duplicate, $doctor->specialist, $location);
         $rx = app(PrescriptionService::class)->issue($duplicate, 'glasses', ['od' => ['sph' => '1']], $doctor, $location->id);
         $consent = Consent::create(['patient_id' => $duplicate->id, 'purpose' => 'privacy_notice', 'granted' => true, 'text_version' => '1', 'locale' => 'ro', 'source' => 'reception', 'given_at' => now()]);
-        $task = Task::create(['title' => 'Sună pacientul', 'subject_type' => 'patient', 'subject_id' => $duplicate->id]);
 
         $merge = app(PatientMerger::class)->merge($duplicate, $keep, $this->staff('location_manager'));
 
         $this->assertSame($keep->id, $appointment->fresh()->patient_id);
         $this->assertSame($keep->id, $rx->fresh()->patient_id);
         $this->assertSame($keep->id, $consent->fresh()->patient_id);
-        $this->assertSame($keep->id, $task->fresh()->subject_id);
         $this->assertSame($keep->id, $child->fresh()->legal_guardian_id);
         $this->assertTrue(PatientRelation::where('patient_id', $keep->id)->where('related_patient_id', $child->id)->exists());
         $this->assertFalse(PatientRelation::where('patient_id', $keep->id)->where('related_patient_id', $keep->id)->exists());
